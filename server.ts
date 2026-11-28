@@ -148,7 +148,7 @@ async function handleRequest(req: Request): Promise<Response> {
 
 // ── Start ────────────────────────────────────────────────────────────────
 // The server comes up FIRST, so the browser can watch the download happen
-// instead of staring at a dead port for the length of a 3 GB transfer.
+// instead of staring at a dead port for the length of a 12 GB transfer.
 
 const url = `http://${HOST}:${PORT}/`;
 
@@ -274,34 +274,10 @@ boot.subscribe((st) => {
   );
 });
 
-boot.ensure(async (stem, say) => {
+boot.ensure(async (stem) => {
   console.log(`  ${label("Trained memory")}validated`);
   console.log(`  ${label("Opening store")}${stem}`);
-  const mind = sema.open(stem);
-
-  // A memory trained before Sema split the store into a base and a derived
-  // layer arrives without that layer, and an engine reading one that is behind
-  // answers worse without ever saying so.  Rebuilding it is minutes of work on
-  // a large memory, so it is announced rather than hidden inside "opening".
-  const rebuilding =
-    "This memory was built by an earlier engine. Rebuilding what it works " +
-    "out from its notes — once, then never again…";
-  if (await sema.needsDerived()) {
-    say(rebuilding);
-    console.log(`  ${label("Derived layer")}missing — rebuilding it once`);
-    const t0 = performance.now();
-    // The rebuild rewrites everything beside the base, so what will be on disk
-    // is no longer what the bucket published. Recorded FIRST, so a rebuild
-    // cut short is resumed by rebuilding again — never read as a truncated
-    // download and "resumed" by fetching bytes onto a rewritten index.
-    await boot.markRebuilt();
-    await sema.catchUpDerived();
-    console.log(
-      `  ${label("Derived layer")}rebuilt in ${
-        Math.round((performance.now() - t0) / 1000)
-      }s`,
-    );
-  }
+  const mind = await sema.open(stem);
 
   explore.attach(mind);
   console.log(

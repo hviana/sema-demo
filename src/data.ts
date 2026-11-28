@@ -19,7 +19,7 @@ const BUCKET = `https://huggingface.co/buckets/${REPO}`;
 const TREE = `https://huggingface.co/api/buckets/${REPO}/tree`;
 
 /** The manifest recording what we downloaded, so the next start can validate
- *  it without re-reading three gigabytes. */
+ *  it without re-reading twelve gigabytes. */
 const MANIFEST = "manifest.json";
 
 /** One file as the bucket describes it. */
@@ -36,9 +36,6 @@ interface ManifestEntry {
   /** False while a download is still in flight, so a partial file is never
    *  mistaken for a finished one. */
   complete: boolean;
-  /** The engine rewrote this file after it was fetched, so its size is its
-   *  own and no longer the bucket's — see `DataBootstrap.restamp`. */
-  derived?: boolean;
 }
 
 type Manifest = Record<string, ManifestEntry>;
@@ -57,14 +54,8 @@ export interface FileProgress {
 
 export type Phase = "checking" | "downloading" | "opening" | "ready" | "error";
 
-/** What runs between "every file is here" and "ready".  `say` publishes a line
- *  of the opening phase, because opening is not always instant: a memory whose
- *  derived layer has to be rebuilt first takes minutes, and a progress bar that
- *  says nothing for minutes reads as a hang. */
-export type OpenStore = (
-  stem: string,
-  say: (message: string) => void,
-) => Promise<void>;
+/** What runs between "every file is here" and "ready". */
+export type OpenStore = (stem: string) => Promise<void>;
 
 export interface BootstrapStatus {
   phase: Phase;
@@ -130,18 +121,11 @@ async function listRemote(): Promise<RemoteFile[]> {
 /** The stem SQliteStore should open, given a set of file names.  Derived from
  *  whichever `.sqlite` file is present rather than assumed to be "sema".
  *
- *  THE BASE, never the derived layer.  From Sema 1.0.6 a store is two SQLite
- *  files — `<stem>.sqlite` holds the nodes, edges, wholes and halos, and
- *  `<stem>.derived.sqlite` holds everything re-derivable from them — so a
- *  bucket publishing both offers two names ending in `.sqlite`, and taking the
- *  wrong one yields the stem `sema.derived`, whose every sibling file is
- *  missing.
- *
- *  A memory trained before the split publishes the one file, and from Sema
- *  1.0.7 the engine no longer reads a derived table out of it: it opens the
- *  base, finds no derived layer beside it and reports the gap through
- *  `derivedLag()`.  Closing that gap is `mind.ts`'s job, before the first
- *  question — see `SemaService.catchUpDerived`. */
+ *  THE BASE, never the derived layer.  A store is two SQLite files —
+ *  `<stem>.sqlite` holds the nodes, edges, wholes and halos, and
+ *  `<stem>.derived.sqlite` holds everything re-derivable from them — so the
+ *  bucket offers two names ending in `.sqlite`, and taking the wrong one
+ *  yields the stem `sema.derived`, whose every sibling file is missing. */
 const DERIVED_SUFFIX = ".derived.sqlite";
 function stemFrom(names: string[]): string {
   const dbs = names.filter((n) => n.endsWith(".sqlite"));
@@ -221,47 +205,6 @@ export class DataBootstrap {
     return this.#ready ??= this.#run(this.#andOpen);
   }
 
-  /** Record that the engine is about to rebuild what it derives, so those
-   *  files stop being measured against the bucket.
-   *
-   *  It runs BEFORE the rebuild, not after. The rebuild is minutes on a large
-   *  memory, and a process stopped halfway leaves the indexes already
-   *  rewritten: marked first, the next start holds them to the hash, opens the
-   *  store, finds the layer still behind (the engine stamps it current only at
-   *  the end) and rebuilds again. Marked after, the next start would read a
-   *  half-rewritten index as a truncated download and try to resume a fetch
-   *  on top of it.
-   *
-   *  Rebuilding the derived layer REWRITES everything beside the base:
-   *  `<stem>.derived.sqlite`, `<stem>.content.vec` and `<stem>.halo.vec` are
-   *  worked out from the notes rather than being notes, so they are the
-   *  engine's to replace, and once replaced their bytes are no longer the
-   *  bytes the bucket published.  The size test exists to catch a half-written
-   *  download; left alone it would read a legitimately rebuilt index as a
-   *  truncated one, fetch it again, rebuild it again, and find it wrong again
-   *  on the next start, for ever.
-   *
-   *  It marks by NAME, the three files the engine writes when it rebuilds,
-   *  and never by measurement: SQLite holds a freshly written index in its
-   *  write-ahead log until the database closes, so sizes are not final while
-   *  the store is open. Nothing else the bucket publishes is touched — a file
-   *  the engine does not write keeps its strict size check. */
-  async markRebuilt(): Promise<void> {
-    // The same separator set `dataDir()` splits on: a Windows binary keeps its
-    // data beside itself, and that path comes back with backslashes.
-    const stem = this.stem.split(/[\\/]/).pop();
-    const rewritten = new Set(
-      [".derived.sqlite", ".content.vec", ".halo.vec"].map((x) => stem + x),
-    );
-    let changed = false;
-    for (const [name, known] of Object.entries(this.#manifest)) {
-      if (!rewritten.has(name) || known.derived) continue;
-      this.#manifest[name] = { ...known, derived: true };
-      changed = true;
-    }
-    if (changed) await writeManifest(this.#manifest);
-  }
-
   /** Try again after a failure — the browser offers this rather than making
    *  someone restart the process. A no-op unless the last attempt failed, so a
    *  stray click can never interrupt a healthy download. */
@@ -311,9 +254,7 @@ export class DataBootstrap {
         etaSeconds: null,
         message: "Opening the trained memory — this takes a moment…",
       });
-      await andOpen?.(this.stem, (message) => {
-        this.#emit({ phase: "opening", message });
-      });
+      await andOpen?.(this.stem);
 
       this.#emit({ phase: "ready", message: "Sema is ready." });
     } catch (err) {
@@ -348,10 +289,6 @@ export class DataBootstrap {
     for (const r of remote) {
       const onDisk = await sizeOf(`${dataDir()}/${r.name}`);
       const known = this.#manifest[r.name];
-      // A file the ENGINE rewrote for itself (see `restamp`) no longer has the
-      // size the bucket published, and that is not a truncated download.  It
-      // is still the bucket's file by hash, which is what a republish moves.
-      const rebuilt = known?.derived === true && known.hash === r.hash;
 
       let reason: FileProgress["reason"];
       let have = onDisk;
@@ -370,30 +307,17 @@ export class DataBootstrap {
           reason = "unverified";
           have = 0;
         }
-      } else if (!known.complete || (onDisk !== r.size && !rebuilt)) {
+      } else if (!known.complete || onDisk !== r.size) {
         reason = "incomplete";
         have = Math.min(onDisk, r.size);
       }
 
-      const done = reason === undefined &&
-        (rebuilt ? have > 0 : have === r.size);
-      files.push({
-        name: r.name,
-        have,
-        // A rebuilt index is its own measure: showing it against the published
-        // size would report more than 100% of a finished download.
-        total: rebuilt ? have : r.size,
-        done,
-        reason,
-      });
+      const done = reason === undefined && have === r.size;
+      files.push({ name: r.name, have, total: r.size, done, reason });
 
       // Record the target identity up front, so an interrupted download
       // resumes against the version it started on.
-      // The published size is kept even for a rebuilt file: it is the size
-      // this copy would be fetched at again, and nothing reads it meanwhile.
-      this.#manifest[r.name] = rebuilt
-        ? { size: r.size, hash: r.hash, complete: done, derived: true }
-        : { size: r.size, hash: r.hash, complete: done };
+      this.#manifest[r.name] = { size: r.size, hash: r.hash, complete: done };
     }
     await writeManifest(this.#manifest);
     return files;
@@ -424,14 +348,11 @@ export class DataBootstrap {
     for (const name of names) {
       const known = this.#manifest[name];
       const onDisk = await sizeOf(`${dataDir()}/${name}`);
-      // A file the engine rebuilt for itself has its own size (see
-      // `markRebuilt`): present is the whole test it can be held to.
-      const ok = known.complete &&
-        (known.derived ? onDisk > 0 : onDisk === known.size);
+      const ok = known.complete && onDisk === known.size;
       files.push({
         name,
         have: onDisk,
-        total: known.derived ? onDisk : known.size,
+        total: known.size,
         done: skipping || ok,
         reason: ok ? undefined : "incomplete",
       });

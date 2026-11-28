@@ -204,6 +204,15 @@ const MECH: Record<string, Mech> = {
     label: "Rejecting a familiar word in an unfamiliar place",
     family: "read",
   },
+  // …and 1.0.12 says when the role it checked refutes nothing.
+  roleKept: {
+    label: "Keeping a familiar word its place does not rule out",
+    family: "read",
+  },
+  heldLeftOut: {
+    label: "Recognising a known phrase with a piece left out",
+    family: "read",
+  },
 
   // reading, continued — these were always emitted and never named
   resolveConcepts: {
@@ -236,6 +245,10 @@ const MECH: Record<string, Mech> = {
     label: "Refusing a match that speaks its own subject, not yours",
     family: "recall",
   },
+  omissionToldApart: {
+    label: "Refusing a match that leaves out the piece that tells it apart",
+    family: "recall",
+  },
 
   // walking
   askedByUse: {
@@ -248,6 +261,10 @@ const MECH: Record<string, Mech> = {
   },
   coInstanceAnchor: {
     label: "Refusing a match that is another case of the same frame",
+    family: "walk",
+  },
+  coInstanceStream: {
+    label: "Refusing to join a part that is another case of the same frame",
     family: "walk",
   },
   coInstanceRoot: {
@@ -415,6 +432,8 @@ const DID: Record<
   recallByResonance: (n) =>
     n.includes("exact self-match")
       ? "Your wording matched a stored note exactly, so it went straight to what follows it."
+      : n.includes("but for one local span")
+      ? "Your question is an exchange it learnt, with one stretch written differently, so it went on the way that exchange does."
       : "It recalled the closest stored note to your wording.",
   relationFrames: () =>
     "It read how the notes around this topic are built — what varies between them and what stays the same.",
@@ -609,6 +628,10 @@ const REFUSED: Record<string, string> = {
     "The closest stored note answers other questions, and yours asks for none of what follows it.",
   displacedFiller:
     "What follows the closest stored note talks about the thing in a place your question fills with something else.",
+  omissionToldApart:
+    "The closest stored note is your question with one piece left out, and another note reads the same around something else — what you wrote cannot say which of them is meant.",
+  coInstanceStream:
+    "A stored note met another part of your question, but it is the same kind of question about something else: it says nothing about what you asked.",
   unaskedPrecedent:
     "The most similar stored notes carry an answer to a different question about the same subject, and yours asks for none of it.",
   precedentLicence:

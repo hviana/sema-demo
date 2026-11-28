@@ -1413,9 +1413,9 @@ export const HTML = `<!doctype html>
   // re-download of something already on disk otherwise looks like a bug.
   // What each file IS. Without this the largest block on the first screen
   // anyone sees is three internal filenames.
-  // Longest key first: a store is two SQLite files from Sema 1.0.6, and
-  // 'sema.derived.sqlite' contains 'sqlite' too — matched loosely it would be
-  // announced as the notes themselves.
+  // Longest key first: a store is two SQLite files, and 'sema.derived.sqlite'
+  // contains 'sqlite' too — matched loosely it would be announced as the notes
+  // themselves.
   var FILES = [
     ['derived.sqlite', 'the indexes built from them'],
     ['content.vec', 'what each note is about'],
@@ -1502,11 +1502,9 @@ export const HTML = `<!doctype html>
         ' · resumes automatically if interrupted';
     }
 
-    // Opening is usually a moment and is sometimes minutes: a memory trained
-    // by an earlier engine has its derived layer rebuilt first.  The finished
-    // download bar would sit at 100% and perfectly still through all of it,
-    // which reads as a hang, so the bar goes back to its travelling ghost and
-    // the message underneath says what is being done.
+    // Opening a store this size is not instant, and the finished download bar
+    // would sit at 100% and perfectly still through it, which reads as a hang,
+    // so the bar goes back to its travelling ghost while the store opens.
     if (s.phase === 'opening') {
       meter.classList.remove('live');
       meter.classList.add('idle');
