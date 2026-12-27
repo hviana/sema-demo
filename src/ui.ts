@@ -679,7 +679,6 @@ export const HTML = `<!doctype html>
   }
   /* The tint eats the amber it is made of: 2.82:1 in light. Text on it gets
      its own ink, as --ok/--ok-ink already does. */
-  .tagx.warn { color: var(--warn-ink); background: color-mix(in srgb, var(--warn) 14%, var(--surface-2)); }
   .techbtn { margin-top: var(--s2); }
   /* The auditable layer: present in the DOM always, shown on request.  Written
      as a :not() so no later component rule can out-specify it and leak the
@@ -1803,8 +1802,7 @@ export const HTML = `<!doctype html>
   // be jargon next to a headline that already says what happened — and calling
   // it "built from stored notes" would be wrong for pure arithmetic.
   var PROVENANCE = {
-    'cast': 'applied a learnt pattern',
-    'recall-echo': 'echo, not a derived fact'
+    'cast': 'applied a learnt pattern'
   };
 
   /** One act of the explanation: a number on the rail, a title, a line of
@@ -1938,8 +1936,7 @@ export const HTML = `<!doctype html>
     // the notes layer — it measures the run, not the reasoning.
     if (x.tookMs != null) tags.appendChild(el('span', 'tagx enote', x.tookMs + ' ms'));
     if (x.provenance && PROVENANCE[x.provenance]) {
-      tags.appendChild(el('span', 'tagx' + (x.provenance === 'recall-echo' ? ' warn' : ''),
-        PROVENANCE[x.provenance]));
+      tags.appendChild(el('span', 'tagx', PROVENANCE[x.provenance]));
     }
     top.appendChild(tags);
 
@@ -2239,18 +2236,18 @@ export const HTML = `<!doctype html>
         }
         if (n.support) {
           var sup = el('div', 'support');
-          // A tick is reassurance; on a suggestion there is nothing to tick.
+          // A tick is reassurance; on an answer recalled backwards there is
+          // nothing to tick.
           sup.innerHTML = svg(n.support.used
             ? '<circle cx="12" cy="12" r="9"/><path d="M8.5 12l2.5 2.5L16 9.5"/>'
             : '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', 15);
           var st = el('div');
           st.appendChild(el('b', null,
             (n.support.capped ? 'at least ' : '') + group(n.support.total) + ' other ways '));
-          // On a suggestion the engine went by resemblance and none of these
-          // notes took part: they show the answer exists in memory, not that it
-          // fits your question. Saying "it does not rest on one note" under a
-          // headline that says it rests on one would be the panel contradicting
-          // itself, and the reassuring half would be the false one.
+          // An answer recalled backwards, from what the question was taught to
+          // follow, used none of these notes: they show it exists in memory,
+          // not that it fits your question, and "it does not rest on one note"
+          // would be false reassurance.
           st.appendChild(document.createTextNode(n.support.used
             ? 'of asking also reach this same answer, so it does not rest on one note.'
             : 'of asking also lead to this answer in memory. The engine did not use them: ' +
@@ -2314,8 +2311,8 @@ export const HTML = `<!doctype html>
         });
         a2b.appendChild(near);
         a2b.appendChild(el('p', 'caption',
-          'Solid: the words these share with yours. It judged none of them near ' +
-          'enough to stand behind, so it said nothing rather than hand you the nearest.'));
+          'Solid: the words these share with yours. None of them gave it an answer it ' +
+          'could stand behind, so it said nothing rather than hand you the nearest.'));
       } else {
         a2b.appendChild(el('p', 'note-under',
           'Nothing in memory was near enough to this text for the engine even to list it.'));
@@ -2550,17 +2547,6 @@ export const HTML = `<!doctype html>
       root.appendChild(det2);
     }
 
-    if (x.provenance === 'recall-echo') {
-      var w2 = el('div', 'flag');
-      w2.innerHTML = svg('<path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/>', 14);
-      var t2 = el('div');
-      t2.appendChild(el('b', null, 'This is an echo. '));
-      t2.appendChild(document.createTextNode(
-        'Sema returned the nearest stored wording verbatim rather than deriving a fact — ' +
-        'read it as “the closest thing I hold”, not as an answer.'));
-      w2.appendChild(t2);
-      root.appendChild(w2);
-    }
     return root;
   }
 

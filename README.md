@@ -45,65 +45,25 @@ at all: the banner is invisible there, so without this the app looks like it did
 nothing. Windows allocates a console for the compiled `.exe` and macOS opens the
 binary in Terminal, so on those two the banner is visible either way.
 
-The dependency is **pinned** (`npm:@hviana/sema@1.0.12`) and the lockfile is
+The dependency is **pinned** (`npm:@hviana/sema@2.0.1`) and the lockfile is
 disabled: which engine this app runs is written down where it can be read. Every
 `compile:*` task re-resolves it too, so a binary you ship is never built against
 a stale cached copy.
 
-### What moved between 1.0.3 and 1.0.12
+### What moved in 2.0.1
 
-The parts this app reads are the conversation API, the `Store` probes, the
-corpus search, and the rationale — and only the last of those moved. The step
-shapes (`RationaleStep`, `RationaleItem`) and every structured payload
-(`decideGrounding`'s candidates, `narrowDecision`'s margin) are unchanged, as is
-the wording of every note the panel parses. Four things did change:
+The conversation API, the `Store` probes, the corpus search, the store's file
+names, the step shapes (`RationaleStep`, `RationaleItem`) and the structured
+payloads this app reads are as they were. What changed is how the engine
+decides, and with it what the rationale says:
 
-| In the engine                                                                                                                  | Here                                                                                                                   |
-| ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| `regimePrediction` became `regime`, and stopped being a prediction: it is read off the response, once, when it is over         | Renamed, and its sentence no longer claims the engine knew in advance; the payload is v2 (`regime`, `incumbentGrade`)  |
-| The arithmetic unit is a mechanism like any other now, and traces nothing — `computeExtensions` and `evalComputation` are gone | A computed answer is recognised by its **provenance** (`alu`) instead of by a step, and keeps its own hop and headline |
-| `Provenance` is an open string — each mechanism names its own, and the decider's composition is `compose`                      | `compose` joined the routes said in ordinary words; an unknown route still prints its own name rather than breaking    |
-| Recognition can refuse a span on its role, and recall and reference can refuse an answer as unasked                            | `roleRefused`, `unaskedAnchor` and `unaskedPrecedent` are named, along with every other step name the engine can emit  |
-
-`MindOptions.mechanisms` also changed shape (one list of factories, with
-`defaultMechanisms` exported), which this app does not pass — it takes the
-engine as it comes.
-
-**1.0.7** did not touch the rationale at all: the 74 step names, every payload
-and every note template are identical to 1.0.6's, and the near-dedup rewrite
-behind it (a `whole_kid` range read in place of a parent climb) is training work
-this app never does. What it did move is the **store**: the fallback that opened
-a pre-layer store as one file is gone. The published memory is layered, so this
-app opens it as it is and never rebuilds anything.
-
-**1.0.8** is a reasoning change on the engine's side, and nothing in this app
-moves with it. Where a relation is read off several instances that spell it in
-different ways, the engine now goes by the answer each one gives, and lets the
-others contest that reading. The 74 step names, every payload and every note the
-panel parses are the same as in 1.0.7. One note, `relationFrames`, can now carry
-a longer ending; the panel shows it only as Sema's own words, and never parses
-it. The store format did not change either.
-
-**1.0.12** keeps the conversation API, the `Store` probes, the corpus search,
-`RationaleStep`/`RationaleItem`, every structured payload and every note the
-panel parses, and keeps the store format: still `<stem>.sqlite`,
-`<stem>.derived.sqlite`, `<stem>.content.vec` and `<stem>.halo.vec`. The memory
-in the bucket was retrained with it and is published **with its derived layer
-current**, so the code that rebuilt the layer of a pre-layer memory on first
-boot — and the manifest bookkeeping that kept a rebuilt index from being read as
-a truncated download — is gone. The rationale gained four step names, now
-labelled like every other:
-
-| Step                | What the engine did                                                                          | Label                                                            |
-| ------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| `roleKept`          | recognition checked a span's role and found nothing to refute                                | "Keeping a familiar word its place does not rule out"            |
-| `heldLeftOut`       | the question writes a stored form with one span left out, at a position nothing disputes     | "Recognising a known phrase with a piece left out"               |
-| `omissionToldApart` | recall refused such a form, because another one opens and closes alike around something else | "Refusing a match that leaves out the piece that tells it apart" |
-| `coInstanceStream`  | the join refused an anchor that is another instance of the question's frame                  | "Refusing to join a part that is another case of the same frame" |
-
-The two refusals have their reasons in words, as every `refused — …` step does,
-and recall's new identity claim — the question is a learnt exchange but for one
-local span — gets its own sentence instead of reading as a plain "closest note".
+| In the engine                                                                                                                                                 | Here                                                                                                                                               |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Recall is licensed: it answers with what a stored note the question **asks for** leads to (`heldForm`), and no longer falls back to echoing the nearest one   | That note is drawn as a hop of the chain; the `recall-echo` provenance and its warning are gone                                                    |
+| A lone precedent never answers; agreement takes at least two                                                                                                  | The "lent one note's answer" shape is gone                                                                                                         |
+| What an answer leaves unexplained is asked again on its own, by a whole `think` nested inside `fuseAttention`                                                 | The ladder, the near misses and the refusals are read off the decision on the whole question; the nested ones stay in the trace                    |
+| One route can put forward several candidates, and a candidate can be a **premise** — where the question starts from, not an answer (`decideGrounding`'s data) | A route's row speaks for the best of its candidates, and a premise is never described as an answer                                                 |
+| Every candidate is judged before it is weighed                                                                                                                | `anchorNotAsked`, `notNamed`, `unexplained` and `unaskedAnswer` have a label and their reason in words, and the names they replaced were taken out |
 
 ## Build binaries
 
@@ -296,21 +256,20 @@ yourself — point `SEMA_DATA_DIR` at it and the bootstrap is bypassed entirely.
   | completed a phrase it had seen | both strings on one left edge, the shared opening **solid** and the rest of the note **faded** — you see your text _being_ the start of that note         |
   | answered from agreement        | one drawn line per stored note, each starting at its own row and all meeting the single point the next arrow leaves from                                  |
   | voted by precedent             | the same funnel, over the stored notes most like your question that carry the answer — titled "_9 of 11_" when some carried another one and lost the vote |
-  | lent one note's answer         | a single stored note, the one most like yours, and the answer it carries — a resemblance, which the engine files as a suggestion and the panel says so    |
   | worked out a sum               | an `=` and a value, no arrow and no box — a shape that cannot be mistaken for a walk between two notes, because it is not one                             |
   | said nothing                   | no chain at all, and the near misses shown against your own words with the stretch they share **solid**                                                   |
 
-  Blur the text out and those eight are still distinguishable. That is the
+  Blur the text out and those seven are still distinguishable. That is the
   point.
 
-  The precedent shapes are drawn from the notes the engine itself names as the
-  voters (`bindPrecedent`), and only when that step could have produced this
-  answer on this route: two votes or more say `reference`, one says `recall`,
-  and a precedent that ran on a losing route stays in the trace and out of the
-  chain. Under a suggestion, the count of _other ways of asking that reach this
-  answer_ changes what it claims: on a derived answer it shows the answer does
-  not rest on one note; on a suggestion none of those notes took part, so it
-  says only that the answer exists in memory, without the reassuring tick.
+  The precedent shape is drawn from the notes the engine itself names as the
+  voters (`bindPrecedent`), and only when the answer came by the route that lets
+  them vote: a precedent that ran on a losing route stays in the trace and out
+  of the chain. The count of _other ways of asking that reach this answer_
+  changes what it claims with the route: on most answers it shows the answer
+  does not rest on one note; on one recalled backwards — from what the question
+  was taught to follow — none of those notes took part, so it says only that the
+  answer exists in memory, without the reassuring tick.
 
   **2 · What it weighed.** One line: how many ways of answering it had, which
   one it took, and what that cost. The engine's full cost ladder — read from its
@@ -366,7 +325,7 @@ yourself — point `SEMA_DATA_DIR` at it and the bootstrap is bypassed entirely.
   line below it. **Every** step name the engine can emit has one: the table is
   checked against the names in the installed engine rather than against the ones
   that happened to come up, so a step nobody has seen yet still arrives in
-  words. All ninety-four of them: the 78 the engine writes as literals, the two
+  words. All ninety-two of them: the 76 the engine writes as literals, the two
   names composition enters under (`cover` with nothing in hand, `compose` with
   pieces already), the two a response is entered under, the refusal the graph
   search reports by hand, and the thirteen **moves** — `axiom`, `follow-edge`,
@@ -491,8 +450,8 @@ The search's own limits are the engine's, and live with it.
 
 **What this is and is not.** It is exact content addressing, not fuzzy keyword
 search. A query returns pairs when it shares genuinely chunk-aligned content
-with a stored note; an arbitrary mid-word fragment resolves to nothing, and the
-honest answer there is "nothing matched". That is why the field also
+with a stored note; an arbitrary mid-word fragment often resolves to nothing,
+and the honest answer there is "nothing matched". That is why the field also
 **browses**: a browse reads real pairs out of the store, striding the id space
 from a caller's own offset, and that is what the welcome screen shows on load.
 
@@ -510,13 +469,9 @@ open-world knowledge. When nothing it holds bears on your question it returns
 nothing, and the UI says so plainly. That is the design: it never fills a gap by
 guessing.
 
-Two caveats worth knowing:
-
-- Answers marked with the `recall-echo` provenance are the nearest stored
-  wording returned verbatim, not a derived fact. The explanation panel flags it.
-- Sema carries the entire thread as conversation context. On a sparsely trained
-  store, long threads can bleed earlier answers into later ones; "Start a new
-  conversation" resets the context.
+One caveat worth knowing: Sema carries the entire thread as conversation
+context. On a sparsely trained store, long threads can bleed earlier answers
+into later ones; "Start a new conversation" resets the context.
 
 ## Licence
 
