@@ -90,8 +90,8 @@ export class SemaService {
       const steps: RationaleStep[] = [];
       const t0 = performance.now();
       // The byte-level entry point rather than `respondTurnText`, because the
-      // text view drops `provenance` — and provenance is what tells us whether
-      // the reply is a grounded fact or a last-resort echo of a stored form.
+      // text view drops `provenance` — and provenance is what tells us which
+      // route the reply came by.
       const { response } = await mind.respondTurn(
         conv,
         message,

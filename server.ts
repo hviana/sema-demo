@@ -10,6 +10,7 @@
 import { DataBootstrap, dataDir } from "./src/data.ts";
 import { SemaService } from "./src/mind.ts";
 import { ExploreService } from "./src/explore.ts";
+import { font } from "./src/fonts.ts";
 import { HTML } from "./src/ui.ts";
 
 const PORT = Number(Deno.env.get("PORT") ?? 8000);
@@ -63,6 +64,18 @@ async function handleRequest(req: Request): Promise<Response> {
     return new Response(HTML, {
       headers: { "content-type": "text/html; charset=utf-8" },
     });
+  }
+
+  if (req.method === "GET" && pathname.startsWith("/fonts/")) {
+    const file = font(pathname.slice("/fonts/".length));
+    if (file) {
+      return new Response(file, {
+        headers: {
+          "content-type": "font/woff2",
+          "cache-control": "public, max-age=604800",
+        },
+      });
+    }
   }
 
   if (req.method === "GET" && pathname === "/api/status") {

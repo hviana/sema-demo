@@ -57,17 +57,24 @@ const MECH: Record<string, Mech> = {
     label: "Setting aside pieces that answer other questions",
     family: "read",
   },
-  singleCluster: {
-    label: "Reading the whole text as one topic",
-    family: "read",
-  },
   thinGrounding: { label: "Recognising very little of it", family: "read" },
 
   // finding what it holds
   resonate: { label: "Pulling the closest stored notes", family: "recall" },
   climbConsensus: { label: "Letting the pieces vote", family: "recall" },
   "pool-vote": { label: "Adding up evidence that agrees", family: "recall" },
-  recallByResonance: { label: "Recalling the closest note", family: "recall" },
+  recallByResonance: {
+    label: "Looking for a note your question asks for",
+    family: "recall",
+  },
+  heldForm: {
+    label: "Finding a note your question asks for",
+    family: "recall",
+  },
+  askedInOtherWords: {
+    label: "Finding your question asked in other words",
+    family: "recall",
+  },
   alignStructures: {
     label: "Lining your sentence up against known ones",
     family: "recall",
@@ -80,7 +87,10 @@ const MECH: Record<string, Mech> = {
     label: "Joining two parts of your question",
     family: "recall",
   },
-  fuseAttention: { label: "Joining parts learnt separately", family: "recall" },
+  fuseAttention: {
+    label: "Answering what was still unexplained",
+    family: "recall",
+  },
   absorbForward: { label: "Carrying the chain one step on", family: "walk" },
 
   // walking the graph
@@ -132,10 +142,6 @@ const MECH: Record<string, Mech> = {
     label: "Checking the agreeing notes really agree",
     family: "walk",
   },
-  substitutionBridge: {
-    label: "Swapping in something that means the same",
-    family: "walk",
-  },
   bridge: {
     label: "Covering the next stretch of the sentence",
     family: "walk",
@@ -157,7 +163,10 @@ const MECH: Record<string, Mech> = {
     family: "walk",
   },
   tryAnalog: { label: "Looking for something similar", family: "walk" },
-  validateAnalogy: { label: "Checking the analogy holds", family: "walk" },
+  validateAnalogy: {
+    label: "Checking there are two things to compare",
+    family: "walk",
+  },
   trySkillAnchors: {
     label: "Looking for a worked example to copy",
     family: "walk",
@@ -233,20 +242,8 @@ const MECH: Record<string, Mech> = {
     label: "Falling back to a lower-ranked match",
     family: "recall",
   },
-  unaskedAnchor: {
-    label: "Refusing a match that answers a different question",
-    family: "recall",
-  },
-  unlicensedSwap: {
-    label: "Refusing a match that swaps a word it was never taught to swap",
-    family: "recall",
-  },
-  displacedFiller: {
-    label: "Refusing a match that speaks its own subject, not yours",
-    family: "recall",
-  },
-  omissionToldApart: {
-    label: "Refusing a match that leaves out the piece that tells it apart",
+  anchorNotAsked: {
+    label: "Refusing a match your question does not ask for",
     family: "recall",
   },
 
@@ -260,15 +257,11 @@ const MECH: Record<string, Mech> = {
     family: "walk",
   },
   coInstanceAnchor: {
-    label: "Refusing a match that is another case of the same frame",
-    family: "walk",
+    label: "Refusing a match that is about something else",
+    family: "recall",
   },
   coInstanceStream: {
     label: "Refusing to join a part that is another case of the same frame",
-    family: "walk",
-  },
-  coInstanceRoot: {
-    label: "Finding the same frame with one part changed",
     family: "walk",
   },
   convergenceFrames: {
@@ -298,7 +291,7 @@ const MECH: Record<string, Mech> = {
     family: "walk",
   },
   alreadyAnswered: {
-    label: "Finding the answer already in the question",
+    label: "Leaving out a part already said",
     family: "walk",
   },
   substitute: { label: "Saying it back in your words", family: "walk" },
@@ -314,16 +307,24 @@ const MECH: Record<string, Mech> = {
     label: "Checking the agreeing notes are about your question",
     family: "walk",
   },
-  unaskedPrecedent: {
-    label: "Refusing notes that agree about something else",
-    family: "walk",
-  },
   restatedSpan: {
     label: "Dropping a piece that only repeats the question",
     family: "walk",
   },
 
   // weighing
+  notNamed: {
+    label: "Refusing an answer about something you did not name",
+    family: "weigh",
+  },
+  unexplained: {
+    label: "Refusing an answer that leaves most of the question out",
+    family: "weigh",
+  },
+  unaskedAnswer: {
+    label: "Refusing the answer to a different question",
+    family: "weigh",
+  },
   // Up to 1.0.3 this was `regimePrediction`, declared BEFORE the market ran.
   // From 1.0.6 it is `regime`, read off the response once it is over: what the
   // market actually did, not what it expected to do.
@@ -431,10 +432,18 @@ const DID: Record<
     "It lined your sentence up against ones it already knew, piece for piece.",
   recallByResonance: (n) =>
     n.includes("exact self-match")
-      ? "Your wording matched a stored note exactly, so it went straight to what follows it."
+      ? "Your wording is something it learnt as an answer, so it went back to what leads to it."
       : n.includes("but for one local span")
       ? "Your question is an exchange it learnt, with one stretch written differently, so it went on the way that exchange does."
-      : "It recalled the closest stored note to your wording.",
+      : n.includes("written differently")
+      ? "Your question is a note it holds, written differently, so it answered from that note."
+      : "It went through the stored notes nearest your question and kept the ones your question asks for, each with what it leads to.",
+  heldForm: (n) =>
+    n.includes("the form is the question")
+      ? "This stored note is your question, so what it leads to is an answer to weigh."
+      : "Your question asks for this stored note, so what it leads to is an answer to weigh.",
+  askedInOtherWords: () =>
+    "Other questions built like yours were taught in a second wording too, so it read yours in that wording as well.",
   relationFrames: () =>
     "It read how the notes around this topic are built — what varies between them and what stays the same.",
   "follow-edge": () =>
@@ -491,7 +500,9 @@ const DID: Record<
   echoGuard: () =>
     "Your question was itself something it had learnt as an answer, so it answered straight from memory.",
   fuseAttention: () =>
-    "Parts of the answer it had learnt separately were joined into a form it had learnt whole.",
+    "The answer left parts of your question unexplained, so it answered those on their own and joined the answers.",
+  alreadyAnswered: () =>
+    "What this part of your question leads to had already been said, so it was not added again.",
   postGrounding: (n) => {
     const left = num(n, /remainder(?:Bytes)?[ =](\d+)/);
     return left
@@ -499,17 +510,13 @@ const DID: Record<
       : "After answering it checked whether anything in your question had been left unexplained.";
   },
   completeGrounding: () =>
-    "Nothing was left over: what you asked IS the thing it had a note about.",
+    "The route that won built this answer whole, so nothing further was looked for after it.",
   reason: () =>
     "It went one step further than the material it had already recognised — this is reasoning, not recall.",
-  singleCluster: () =>
-    "Every part of your text pointed at the same small region of what it knows, so it read them together.",
   thinGrounding: () =>
     "It recognised only a little of what you asked, so there was little for it to follow.",
   bridge: () =>
     "Part of your sentence was still unaccounted for, and this covered the next stretch of it.",
-  substitutionBridge: () =>
-    "It swapped in something it had been taught means the same thing.",
   cover: () =>
     "Nothing may be left unexplained, so this checks the chosen steps line up end to end across your whole question.",
   compose: () =>
@@ -530,7 +537,7 @@ const DID: Record<
       : "It tried to answer by analogy with something it knows.";
   },
   validateAnalogy: () =>
-    "It checked whether the analogy accounted for everything, and it did not.",
+    "Your question names one thing, not two, so there was nothing to compare it with.",
   bindReferenceMiss: () => "It needed two notes that agree and found fewer.",
   regime: (n) =>
     n.startsWith("retrieval")
@@ -540,8 +547,10 @@ const DID: Record<
     "Two routes were in play and the cheaper one ran first, so whatever it found puts a ceiling on what the dearer one could have won.",
   prefixCompletion: () =>
     "Your opening matched one it had seen, so it finished it the way it was taught.",
-  think: () =>
-    "It settled on an answer, worked forward from it, and combined what the different parts of your question turned up.",
+  think: (n) =>
+    n.includes("the premise led to nothing")
+      ? "It found where your question starts from, and nothing further from there that your question asks for."
+      : "It settled on an answer, worked forward from it, and combined what the different parts of your question turned up.",
   disambiguate: (n, answered) => {
     const opts = num(n, /^(\d+) continuation/);
     const many = opts === null ? "Several" : String(opts);
@@ -587,15 +596,15 @@ const EMPTY: Record<string, string> = {
     "Generalising takes at least two stored notes of the same shape that agree; it found fewer.",
   referenceLicence:
     "The notes that were supposed to agree pointed at different answers, so none of them was allowed to answer.",
-  substitutionBridge:
-    "It found nothing it could safely treat as meaning the same thing.",
-  recallByResonance: "Nothing it holds came close enough to this wording.",
+  recallByResonance: "Your question asks for none of the notes it holds.",
+  fuseAttention:
+    "Nothing it holds answers the part of the question that was left over.",
   prefixCompletion: "No note it was given begins this way.",
   tryAnalog: "No close enough analogy among the notes it holds.",
-  validateAnalogy:
-    "The analogy left parts of what it knows unaccounted for, so it was not trusted.",
   crossRegion:
     "It could not connect two parts of your question through anything it knows.",
+  confluence:
+    "What the parts of your question turned up did not meet at any one thing.",
   alignStructures: "The patterns it knows did not line up with this.",
   counterfactual: "No learnt pattern applied to this.",
   castSchema: "No learnt pattern applied to this.",
@@ -621,27 +630,29 @@ const EMPTY: Record<string, string> = {
  *  These are all of them in the engine as installed. */
 const REFUSED: Record<string, string> = {
   coInstanceAnchor:
-    "The closest stored note is another case of the same kind, and what follows it is about its own case, not yours — so it was not borrowed.",
-  unlicensedSwap:
-    "The closest stored note is your question with one piece swapped for another, and nothing it was taught says the two pieces mean the same.",
-  unaskedAnchor:
-    "The closest stored note answers other questions, and yours asks for none of what follows it.",
-  displacedFiller:
-    "What follows the closest stored note talks about the thing in a place your question fills with something else.",
-  omissionToldApart:
-    "The closest stored note is your question with one piece left out, and another note reads the same around something else — what you wrote cannot say which of them is meant.",
+    "A stored note came up, but your question does not write what that note is about, or writes something else in its place.",
+  anchorNotAsked:
+    "A stored note came up, but your question fits another note just as well, so it was not taken as the one you asked for.",
+  notNamed:
+    "An answer turned up that is about something your question never names, so it was turned down.",
+  unexplained:
+    "An answer turned up that came from no note your question asks for and left most of the question unexplained, so it was turned down.",
+  unaskedAnswer:
+    "What turned up is the answer to another question about the same subject, and yours names nothing that leads to it.",
   coInstanceStream:
     "A stored note met another part of your question, but it is the same kind of question about something else: it says nothing about what you asked.",
-  unaskedPrecedent:
-    "The most similar stored notes carry an answer to a different question about the same subject, and yours asks for none of it.",
   precedentLicence:
     "The most similar stored notes did not hold up as precedents for your question.",
 };
 
-/** `precedentLicence` refuses for three different reasons; say the one noted. */
-const PRECEDENT_REFUSED: [RegExp, string][] = [
+/** Some steps refuse for more than one reason; say the one noted. */
+const REFUSED_BECAUSE: [RegExp, string][] = [
   [
-    /no form covers most/,
+    /answers other questions/,
+    "A stored note came up, but it answers other questions, and yours names nothing of what follows it.",
+  ],
+  [
+    /no form explains most/,
     "None of the most similar stored notes covered most of what sets your question apart, so none could stand as its precedent.",
   ],
   [
@@ -650,17 +661,14 @@ const PRECEDENT_REFUSED: [RegExp, string][] = [
   ],
   [
     /lone precedent/,
-    "Only one similar stored note was found, and it sits inside your question without resembling it — one is not enough.",
+    "Only one similar stored note was found, and agreement takes at least two.",
   ],
 ];
 
 function refusalOf(name: string, note: string): string | null {
   if (!/^refused\b/i.test(note)) return null;
-  if (name === "precedentLicence") {
-    const why = PRECEDENT_REFUSED.find(([re]) => re.test(note));
-    if (why) return why[1];
-  }
-  return REFUSED[name] ?? null;
+  const why = REFUSED_BECAUSE.find(([re]) => re.test(note));
+  return why ? why[1] : REFUSED[name] ?? null;
 }
 
 /** `skipMechanism` names the route it declined in the note's first word, so both
@@ -683,8 +691,8 @@ const SKIPPED: Record<string, { what: string; plain: string }> = {
     plain: "There was nothing here whose reference needed working out.",
   },
   recall: {
-    what: "recalling the closest note",
-    plain: "There was nothing here to recall the closest note against.",
+    what: "recalling a note your question asks for",
+    plain: "There was nothing here to recall a note by.",
   },
   prefix: {
     what: "finishing a familiar opening",
@@ -708,8 +716,7 @@ const SKIPPED: Record<string, { what: string; plain: string }> = {
  *  that route would MEAN, not what it is called. */
 const ROUTE: Record<string, string> = {
   cover: "cover your sentence end to end with things it knows",
-  recall: "hand back the closest thing it holds",
-  "recall-echo": "hand back the closest thing it holds, word for word",
+  recall: "find a note your question matches and answer from it",
   prefix: "finish an opening it has seen before",
   cast: "transfer a pattern it learnt from examples",
   confluence: "join separate parts of your question",
@@ -811,6 +818,9 @@ function abstained(
     n.includes("no analog") ||
     n.includes("no candidate passed") ||
     n.includes("agreement needs") ||
+    n.includes("bind(s) a part of its own") ||
+    n.includes("nothing to intersect") ||
+    n.includes("meets nowhere") ||
     n.includes("strength 0.0000");
 }
 
@@ -838,6 +848,7 @@ const ROUTE_OF: Record<string, string> = {
   bindReference: "reference",
   referenceLicence: "reference",
   crossRegion: "confluence",
+  confluence: "confluence",
   tryAnalog: "analogy",
 };
 
@@ -914,10 +925,10 @@ export interface ChainNode {
    *  plainest possible statement of "this does not rest on one note". `capped`
    *  says the scan stopped, so the real number is at least this.
    *
-   *  `used` is false when the answer is a SUGGESTION (`recall`, `recall-echo`):
-   *  then the engine went by resemblance and none of these notes took part, so
-   *  their number says the answer exists in memory — not that it fits the
-   *  question, and not that it rests on more than one note. */
+   *  `used` is false when the answer was recalled BACKWARDS, from what the
+   *  question was taught to follow: none of these notes took part, so their
+   *  number says the answer exists in memory — not that it fits the question,
+   *  and not that it rests on more than one note. */
   support:
     | { total: number; capped: boolean; samples: string[]; used: boolean }
     | null;
@@ -956,6 +967,8 @@ interface DecideData {
     grade: number;
     unexplainedBytes: number;
     moves: number;
+    /** Where the question starts from, rather than an answer to it. */
+    premise: boolean;
     decided: boolean;
   }>;
   runnerUpMargin?: number;
@@ -1026,7 +1039,7 @@ export interface Explanation {
   question: string;
   answer: string;
   provenance: string | null;
-  outcome: "grounded" | "echo" | "silent";
+  outcome: "grounded" | "silent";
   /** One plain sentence naming what actually happened. */
   headline: string;
   reading: Reading;
@@ -1090,11 +1103,6 @@ const CARRIES: Array<[string, string, string]> = [
     "It had a worked example of this exact shape and lifted the answer out the same way.",
   ],
   [
-    "substitutionBridge",
-    "swapped in an equivalent",
-    "It had been taught these two mean the same thing, so one stood in for the other.",
-  ],
-  [
     "crossRegion",
     "joined two parts of your question",
     "Two parts of your question were known separately; this is where they met.",
@@ -1105,13 +1113,28 @@ const CARRIES: Array<[string, string, string]> = [
     "Your opening is the opening of something it holds, and it finished it the way it was taught.",
   ],
   [
+    "heldForm",
+    "followed a note your question asks for",
+    "Your question asks for this note, if not word for word, so it answered with what the note was taught to lead to.",
+  ],
+  [
     "recallByResonance",
-    "recalled the closest note",
-    "Nothing could be derived, so it reached for the nearest thing it holds.",
+    "recalled a note your question matches",
+    "Your question matches something it holds, so it answered from that.",
   ],
 ];
 
 const CARRY_NAMES = new Set(CARRIES.map(([m]) => m));
+
+/** Whether a step is about the WHOLE question.  What an answer leaves
+ *  unexplained is asked again on its own, by a complete `think` nested in the
+ *  first — its own recall, its own weighing, its own refusals. The trace shows
+ *  all of it, but "what it weighed" and "what came up empty" are read off the
+ *  decision that made this answer, not off a stretch's. */
+function onWhole(s: RationaleStep): boolean {
+  const first = s.mechanism.indexOf("think");
+  return first < 0 || s.mechanism.indexOf("think", first + 1) < 0;
+}
 
 export function buildExplanation(
   mind: Mind,
@@ -1127,13 +1150,11 @@ export function buildExplanation(
   const nodesOf = (items: readonly RationaleItem[]): number[] =>
     items.filter((i) => real(i.node)).map((i) => i.node as number);
 
-  const outcome: Explanation["outcome"] = !answer
-    ? "silent"
-    : provenance === "recall-echo"
-    ? "echo"
-    : "grounded";
+  const whole = ordered.filter(onWhole);
 
-  const reading = readReading(ordered);
+  const outcome: Explanation["outcome"] = answer ? "grounded" : "silent";
+
+  const reading = readReading(whole);
   // In a thread the engine is handed every earlier turn as well, which is
   // exactly why a long conversation drifts. Saying so here is the only place
   // that fact is visible at all.
@@ -1159,9 +1180,9 @@ export function buildExplanation(
     if (p.node !== null && onChain.has(p.node)) p.kind = "carried";
   }
 
-  const weighing = readWeighing(ordered, provenance, outcome);
-  const nearest = chain.nodes.length ? [] : readNearest(mind, ordered, real);
-  const rejected = readRejected(ordered);
+  const weighing = readWeighing(whole, provenance, outcome);
+  const nearest = chain.nodes.length ? [] : readNearest(mind, whole, real);
+  const rejected = readRejected(whole);
   const { rows: trace, cut: traceCapped } = readTrace(
     ordered,
     Boolean(answer),
@@ -1374,6 +1395,26 @@ function buildChain(
     return set === null || set === undefined ? true : set.has(from);
   };
 
+  // The steps a hop can be read off, in the order they are believed. On the
+  // recall route the note followed is the one `heldForm` names, so it is read
+  // before any step of a route that lost; on every other route, recall is the
+  // one that lost, and what it found carried nothing.
+  const carriers = steps.filter((s) => {
+    const name = s.mechanism.at(-1) ?? "";
+    return CARRY_NAMES.has(name) && name !== "heldForm" &&
+      !abstained(name, s.note ?? "", s.outputs.length > 0);
+  });
+  if (provenance === "recall") {
+    carriers.unshift(...steps.filter((s) => s.mechanism.at(-1) === "heldForm"));
+  }
+  /** The nodes a step reached. `heldForm` hands over the continuation's bytes
+   *  and not its node, so the store is asked which one it is. */
+  const reachedBy = (s: RationaleStep): number[] =>
+    s.mechanism.at(-1) === "heldForm"
+      ? s.outputs.map((o) => o.bytes ? mind.resolve(o.bytes) : null)
+        .filter((n): n is number => real(n))
+      : nodesOf(s.outputs);
+
   /** The hops, discovered backwards from the answer. */
   const MAX_HOPS = 12;
   const hops: Array<{ from: number; to: number; step: RationaleStep }> = [];
@@ -1391,11 +1432,8 @@ function buildChain(
     // Earliest first: a parent reserves its index before its children run, so
     // among steps that name the same target the lower index is the one nearer
     // the decision rather than whichever happened to run last.
-    for (const s of steps) {
-      const name = s.mechanism.at(-1) ?? "";
-      if (!CARRY_NAMES.has(name)) continue;
-      if (abstained(name, s.note ?? "", s.outputs.length > 0)) continue;
-      if (!nodesOf(s.outputs).includes(target)) continue;
+    for (const s of carriers) {
+      if (!reachedBy(s).includes(target)) continue;
       const from = nodesOf(s.inputs).find((n) =>
         n !== target && !seen.has(n) && edge(n, target)
       );
@@ -1405,6 +1443,9 @@ function buildChain(
     }
     if (!found) break;
     hops.unshift({ from: found.from, to: target, step: found.step });
+    // The question itself asks for this note: the chain starts here, and what
+    // some other route knew to lead to it is no part of it.
+    if (found.step.mechanism.at(-1) === "heldForm") break;
     cur = found.from;
   }
 
@@ -1421,11 +1462,8 @@ function buildChain(
       nodeSpan.get(p.node)!.push(p);
     }
     let best: { from: number; step: RationaleStep } | null = null;
-    for (const s of steps) {
-      const name = s.mechanism.at(-1) ?? "";
-      if (!CARRY_NAMES.has(name)) continue;
-      if (abstained(name, s.note ?? "", s.outputs.length > 0)) continue;
-      for (const n of nodesOf(s.outputs)) {
+    for (const s of carriers) {
+      for (const n of reachedBy(s)) {
         if (n === answerNode) continue;
         if (!mind.store.hasNext(n)) continue;
         if (mind.store.nextFirst(n, 1)[0] !== answerNode) continue;
@@ -1589,25 +1627,31 @@ function buildChain(
     return { nodes, links, truncated };
   }
 
+  // Agreement is credited only to an answer that came by the route it belongs
+  // to: a binding that ran and lost is still in the trace.
+  const whole = provenance === "reference" ? steps.filter(onWhole) : [];
   const bound = lastOf(
-    steps,
+    whole,
     "bindReferent",
     (s) => s.inputs.some((i) => real(i.node)),
   );
-  // A precedent is credited only when it could have produced THIS answer on
-  // THIS route: `bindPrecedent` says `reference` with two votes or more and
-  // `recall` with one, and a precedent that ran on a losing route is still in
-  // the trace.
-  const precedent = lastOf(steps, "bindPrecedent", (s) => {
-    if (s.outputs[0]?.text.trim() !== answer) return false;
-    const votes = (s.data as { votes?: number } | undefined)?.votes;
-    if (typeof votes !== "number") return false;
-    return provenance === "reference"
-      ? votes >= 2
-      : provenance === "recall"
-      ? votes === 1
-      : false;
-  });
+  const precedent = lastOf(
+    whole,
+    "bindPrecedent",
+    (s) => s.outputs[0]?.text.trim() === answer,
+  );
+  const recalled = provenance === "recall"
+    ? lastOf(steps.filter(onWhole), "recallByResonance")
+    : undefined;
+  // Read backwards: from the question, or a note it asks for that leads
+  // nowhere itself, to what was taught to lead there.
+  const backwards = /^exact self-match/.test(recalled?.note ?? "") ||
+    (answerNode !== null &&
+      carriers.some((s) =>
+        s.mechanism.at(-1) === "heldForm" &&
+        reachedBy(s).includes(answerNode) &&
+        nodesOf(s.inputs).every((n) => !mind.store.hasNext(n))
+      ));
   if (bound) {
     const voters: Voter[] = [];
     for (const it of bound.inputs) {
@@ -1665,104 +1709,61 @@ function buildChain(
     const votes = data?.votes ?? voted.length;
     const of = data?.precedents ?? votes;
     const dissent = data?.dissent ?? of - votes;
-    if (votes <= 1 && voted[0]) {
-      // ONE precedent is a resemblance, not an agreement, and the engine says
-      // it as `recall`. A funnel of one line would draw "many became one".
-      const node = voted[0].node!;
-      const text = renderNode(mind, node, 260);
-      links.push({
-        move: "bindPrecedent",
-        label: "found the stored note most like yours",
-        plain:
-          "Nothing it holds says this exact thing. The closest stored note is this one — close enough to lend its answer, not close enough to derive one.",
-        cost: null,
-        note: precedent.note ?? "",
-      });
-      nodes.push({
-        id: "precedent",
-        kind: "note",
-        title: "The stored note most like yours",
-        text,
-        node,
-        spans: spansOf(node),
-        voters: [],
-        voterTotal: 0,
-        support: null,
-        exact: norm(text) === norm(question),
-      });
-      links.push({
-        move: "bindPrecedent",
-        label: "and took the answer it carries",
-        plain:
-          "With only one similar note there is nothing to agree or disagree with, so this is a suggestion by resemblance — the engine files it as recall, not as a derived fact.",
-        cost: null,
-        note: precedent.note ?? "",
-      });
-    } else {
-      const voters: Voter[] = voted.slice(0, 6).map((i) => ({
-        text: renderNode(mind, i.node!, 140),
-        node: i.node!,
-        score: typeof i.score === "number" ? i.score : null,
-      })).filter((v) => v.text);
-      links.push({
-        move: "bindPrecedent",
-        label: "found stored notes like yours",
-        plain:
-          "Nothing it holds says this exact thing. So it gathered the stored notes most like your question and let each one vote with the answer it carries.",
-        cost: null,
-        note: precedent.note ?? "",
-      });
-      nodes.push({
-        id: "precedents",
-        kind: "agreement",
-        title: dissent > 0
-          ? `${votes} of ${of} similar stored notes carry this answer`
-          : `${votes} similar stored notes, all carrying this answer`,
-        text: "",
-        node: null,
-        spans: [],
-        voters,
-        voterTotal: votes,
-        support: null,
-        exact: false,
-      });
-      links.push({
-        move: "bindPrecedent",
-        label: dissent > 0
-          ? "and most of them carry this answer"
-          : "and they all carry this answer",
-        plain: (dissent > 0
-          ? `${
-            plural(dissent, "other similar note")
-          } carried a different answer and lost the vote. `
-          : "") +
-          "It takes two that agree before precedent counts as a deduction; with one, the engine only suggests.",
-        cost: null,
-        note: precedent.note ?? "",
-      });
-    }
+    const voters: Voter[] = voted.slice(0, 6).map((i) => ({
+      text: renderNode(mind, i.node!, 140),
+      node: i.node!,
+      score: typeof i.score === "number" ? i.score : null,
+    })).filter((v) => v.text);
+    links.push({
+      move: "bindPrecedent",
+      label: "found stored notes like yours",
+      plain:
+        "Nothing it holds says this exact thing. So it gathered the stored notes most like your question and let each one vote with the answer it carries.",
+      cost: null,
+      note: precedent.note ?? "",
+    });
+    nodes.push({
+      id: "precedents",
+      kind: "agreement",
+      title: dissent > 0
+        ? `${votes} of ${of} similar stored notes carry this answer`
+        : `${votes} similar stored notes, all carrying this answer`,
+      text: "",
+      node: null,
+      spans: [],
+      voters,
+      voterTotal: votes,
+      support: null,
+      exact: false,
+    });
+    links.push({
+      move: "bindPrecedent",
+      label: dissent > 0
+        ? "and most of them carry this answer"
+        : "and they all carry this answer",
+      plain: (dissent > 0
+        ? `${
+          plural(dissent, "other similar note")
+        } carried a different answer and lost the vote. `
+        : "") +
+        "It takes at least two that agree; one similar note on its own is never enough.",
+      cost: null,
+      note: precedent.note ?? "",
+    });
   } else {
-    const echo = lastOf(
-      steps,
-      "recallByResonance",
-      (s) => s.outputs.length > 0,
-    );
     links.push({
       move: provenance ?? "recall",
-      label: provenance === "recall-echo"
-        ? "handed back the nearest thing it holds"
-        : "produced the answer on this route",
+      label: "produced the answer on this route",
       // NEVER THE NEGATIVE.  This used to read "no edge between two stored
       // notes was walked" — a claim about what did NOT happen, made from the
       // absence of a hop this reader could not reconstruct. On a `prefix`
       // answer an edge HAD been walked and the sentence was simply false. What
       // can be said is what the trace shows: this route produced the answer,
       // and the steps that got it there are in the trace below.
-      plain: provenance === "recall-echo"
-        ? "No chain of reasoning reached an answer, so it returned the closest stored wording verbatim. Read it as “the nearest thing I hold”, not as a derived fact."
-        : "The answer came out of this route. The trace below has every step it took; the engine did not report it as a move between two stored notes, so there is no edge to draw here.",
+      plain:
+        "The answer came out of this route. The trace below has every step it took; the engine did not report it as a move between two stored notes, so there is no edge to draw here.",
       cost: null,
-      note: echo?.note ?? root?.note ?? "",
+      note: recalled?.note ?? root?.note ?? "",
     });
   }
 
@@ -1775,15 +1776,15 @@ function buildChain(
     spans: [],
     voters: [],
     voterTotal: 0,
-    // The notes shown agreeing directly above are not "other" notes.
-    support: answerNode !== null
+    // The notes shown agreeing directly above are not "other" notes. And a
+    // recall that did not name the note it followed leaves no telling which of
+    // these is that one, so nothing is claimed about the rest.
+    support: answerNode !== null && (provenance !== "recall" || backwards)
       ? supportOf(
         answerNode,
-        nodes.flatMap((n) => [
-          ...n.voters.map((v) => v.node),
-          ...(n.kind === "note" ? [n.node] : []),
-        ]).filter((v): v is number => v !== null),
-        provenance !== "recall" && provenance !== "recall-echo",
+        nodes.flatMap((n) => n.voters.map((v) => v.node))
+          .filter((v): v is number => v !== null),
+        !backwards,
       )
       : null,
     exact: false,
@@ -1851,7 +1852,11 @@ function readWeighing(
   // the cheapest wins. These are the real numbers.
   const decide = lastOf(steps, "decideGrounding");
   const decided = (decide?.data as DecideData | undefined)?.candidates ?? [];
-  const winner = decided.find((c) => c.decided);
+  // On a silence the decision can still have settled on a PREMISE — where the
+  // question starts from — that then led nowhere. Nothing won there.
+  const winner = decided.find((c) =>
+    c.decided && !(outcome === "silent" && c.premise)
+  );
 
   const incumbent = winner?.grade ??
     (typeof regimeData?.incumbentGrade === "number"
@@ -1887,10 +1892,22 @@ function readWeighing(
 
   // Every candidate the decision actually compared, at the grade it compared
   // them on. These are measured costs, not floors, and they override anything
-  // scraped out of a note below.
-  for (const c of decided) {
+  // scraped out of a note below. One route may put forward several, and the row
+  // speaks for its best: an answer before a premise, then the cheapest.
+  const losers = decided.filter((c) => c !== winner).sort((a, b) =>
+    Number(a.premise) - Number(b.premise) || a.grade - b.grade
+  );
+  for (const c of losers) {
+    if (states.has(c.provenance)) continue;
     measured.set(c.provenance, c.grade);
-    if (c.decided) continue;
+    if (c.premise) {
+      state(
+        c.provenance,
+        "empty",
+        `It found where your question starts from, at ${c.grade}, but not an answer to it.`,
+      );
+      continue;
+    }
     state(
       c.provenance,
       "empty",
@@ -2147,12 +2164,6 @@ function headlineOf(
 ): string {
   if (outcome === "silent") {
     return "Nothing it holds supported an answer, so it said nothing.";
-  }
-  if (outcome === "echo") {
-    return "It returned the closest stored wording it has, rather than deriving an answer.";
-  }
-  if (chain.nodes.some((n) => n.id === "precedent")) {
-    return "It lent you the answer of the one stored note most like your question — a resemblance, not a derivation.";
   }
   const voted = chain.nodes.find((n) => n.id === "precedents");
   if (voted) {
