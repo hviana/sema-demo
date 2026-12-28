@@ -119,10 +119,13 @@ export const HTML = `<!doctype html>
   header { position: absolute; left: 0; right: var(--side); top: 0; z-index: 5; padding-right: var(--sbw); pointer-events: none; }
   header button { pointer-events: auto; }
   header::before {
-    content: ""; position: absolute; z-index: -1; inset: 0 var(--sbw) -1.25rem 0; opacity: 0; transition: opacity .3s;
+    content: ""; position: absolute; z-index: -1; inset: 0 var(--sbw) -1.25rem 0; opacity: 0; transition: opacity .15s;
     background: linear-gradient(var(--bg) 72%, transparent);
   }
   header.over::before { opacity: 1; }
+  /* A panel in the flow is a slab of night: its edges are cut, not misted. */
+  body.inlay header::before { inset: 0 var(--sbw) 0 0; background: var(--bg); }
+  body.inlay .composer::before { content: none; }
   .bar { display: flex; align-items: center; gap: var(--s4); min-height: var(--head); }
   .mark {
     display: inline-flex; align-items: center; gap: .55rem; flex: none;
@@ -137,6 +140,9 @@ export const HTML = `<!doctype html>
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     flex: 0 1 auto; min-width: 0;
   }
+  /* Under the title that says it, the tagline would say it twice. */
+  .tag { transition: opacity .3s, visibility .3s; }
+  header.titled:not(.over) .tag { opacity: 0; visibility: hidden; }
   .spacer { margin-left: auto; }
   .status {
     display: inline-flex; align-items: center; gap: var(--s2); flex: none;
@@ -192,16 +198,16 @@ export const HTML = `<!doctype html>
      welcome opens on, filling outward from its first note. */
   #boot { flex: 1; min-height: 0; display: grid; align-content: safe center; overflow: hidden auto; padding: calc(var(--head) + var(--s4)) 0 var(--s6); }
   .card { display: grid; gap: var(--s6); align-items: center; }
-  #boot-field { width: min(70vw, 34vh); aspect-ratio: 1; justify-self: end; }
+  #boot-field { width: min(70vw, 34vh); aspect-ratio: 1; justify-self: end; border: 0 solid var(--accent); }
   .card h1 {
     margin: 0; font-family: var(--word); font-weight: 320; font-size: clamp(2.125rem, 1.4rem + 2.6vw, 3.75rem);
     letter-spacing: -.03em; line-height: 1; text-wrap: balance;
   }
   .card .sub { margin: var(--s3) 0 0; color: var(--ink-soft); }
-  .figure { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: var(--s2) var(--s4); margin-top: var(--s6); }
+  .figure { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: var(--s4); margin-top: var(--s6); }
   .pct {
     font-family: var(--word); font-weight: 220; font-size: clamp(5rem, 2rem + 11vw, 11rem);
-    letter-spacing: -.06em; line-height: .8; font-variant-numeric: lining-nums tabular-nums;
+    letter-spacing: -.06em; line-height: .8; margin-left: -.045em; font-variant-numeric: lining-nums tabular-nums;
   }
   .pct small { font-size: .36em; letter-spacing: 0; margin-left: .1em; color: var(--ink-soft); }
   .of { font-size: var(--f-sm); color: var(--ink-soft); }
@@ -270,7 +276,7 @@ export const HTML = `<!doctype html>
   .field-disc {
     position: absolute; z-index: 0; aspect-ratio: 1;
     width: clamp(24rem, 58vw, 84rem); right: clamp(-13rem, -9vw, -4rem); top: 50%;
-    transform: translateY(-60%);
+    transform: translateY(-53%);
     color: var(--ink); border: 0 solid var(--accent); touch-action: pan-y;
   }
   .hero > :not(canvas) { position: relative; z-index: 1; pointer-events: none; }
@@ -279,6 +285,8 @@ export const HTML = `<!doctype html>
   .hero h2 {
     margin: 0 0 0 -.045em; font-family: var(--word); font-weight: 400;
     font-size: clamp(3.75rem, 1.1rem + 11.2vw, 17rem); letter-spacing: -.055em; line-height: .84;
+    /* A halo of paper round each letter: the points stop short of the words. */
+    -webkit-text-stroke: .05em var(--bg); paint-order: stroke fill;
   }
   .hero h2 i { font-weight: 200; letter-spacing: -.045em; padding-right: .06em; }
   .pitch { display: grid; gap: var(--s4); margin-top: clamp(2rem, 6vh, 4rem); max-width: 34rem; }
@@ -308,10 +316,10 @@ export const HTML = `<!doctype html>
   /* ---------------- the training data: an index, not a wall of cards ------- */
   .explorer { border-top: 1px solid var(--ink); padding-top: var(--s5); display: grid; gap: var(--s5) var(--s7); align-items: start; }
   .welcome.retired .explorer { border-top: 0; padding-top: var(--s4); }
-  .explorer h3 { margin: 0; font-family: var(--word); font-weight: 360; font-size: clamp(1.75rem, 1.3rem + 1.3vw, 2.5rem); letter-spacing: -.03em; line-height: 1.04; }
+  .explorer h3 { margin: 0; font-family: var(--word); font-weight: 360; font-size: clamp(1.75rem, 1.6rem + .4vw, 2rem); letter-spacing: -.03em; line-height: 1.04; }
   .ex-side .caption { margin: var(--s3) 0 var(--s5); max-width: 44ch; font-size: var(--f-md); color: var(--ink-soft); }
   @media (min-width: 1000px) {
-    body:not(.split) .explorer { grid-template-columns: minmax(15rem, 21rem) minmax(0, 1fr); }
+    body:not(.split) .explorer { grid-template-columns: minmax(15rem, 22rem) minmax(0, 1fr); }
   }
   .ex-field { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); border-bottom: 1px solid var(--ink); padding: 0 0 var(--s2); transition: box-shadow var(--fast); }
   .ex-field:focus-within { box-shadow: 0 1px 0 var(--accent), 0 2px 0 var(--accent); border-color: var(--accent); }
@@ -394,17 +402,18 @@ export const HTML = `<!doctype html>
   @media (hover: hover) { .linkbtn.on-error:not(:disabled):hover { color: inherit; } }
 
   /* ---- the seal ----
-     Sema is Greek for a sign. Every answer is signed with one, drawn from the
-     steps the engine really took: a point for each, set by the golden angle in
-     the order they ran, a line to every earlier step it used. The same steps
-     always draw the same seal. An answer is stamped; a silence leaves the
-     outline and no ink. */
-  .seal { display: block; overflow: visible; }
-  .seal path { fill: none; stroke-linecap: round; }
-  .seal .disc { fill: var(--accent); }
-  .seal .chords, .seal .tk { stroke: var(--on-accent); }
-  .seal.blank .disc { fill: none; stroke: var(--accent); stroke-width: 1.6; }
-  .seal.blank .chords, .seal.blank .tk { stroke: var(--accent); }
+     Sema is Greek for a sign. Every answer is signed with one, engraved from
+     the steps the engine really took, clockwise from the top: a ray for each,
+     and a ring around whatever ran inside another. The same steps always
+     engrave the same seal, and two different answers never look alike. An
+     answer is stamped; a silence leaves the outline and no ink. */
+  @property --sweep { syntax: "<angle>"; inherits: false; initial-value: 360deg; }
+  .seal { display: block; border-radius: 50%; background: var(--accent); color: var(--on-accent); }
+  .seal svg { display: block; width: 100%; height: 100%; animation: engrave 1s .12s cubic-bezier(.5, 0, .2, 1) backwards;
+    -webkit-mask: conic-gradient(#000 var(--sweep), transparent 0); mask: conic-gradient(#000 var(--sweep), transparent 0); }
+  @keyframes engrave { from { --sweep: 0deg } to { --sweep: 360deg } }
+  .seal path { fill: none; stroke: currentColor; }
+  .seal.blank { background: none; color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
   .why {
     display: inline-flex; align-items: center; gap: var(--s3); min-height: var(--tap);
     margin-top: var(--s4); padding: 0; background: none; border: 0; cursor: pointer;
@@ -415,18 +424,18 @@ export const HTML = `<!doctype html>
     text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); transition: text-decoration-color var(--fast);
   }
   .why .arrow { color: var(--accent); transition: transform .35s var(--ease); }
-  .why .seal { width: 3.75rem; height: 3.75rem; flex: none; transition: transform .7s var(--ease); animation: stamp .5s var(--ease); }
-  @keyframes stamp { from { opacity: 0; transform: scale(1.5) rotate(-14deg) } }
+  .why .seal { width: 3.75rem; height: 3.75rem; flex: none; transition: transform .9s var(--ease); animation: stamp .5s var(--ease); }
+  @keyframes stamp { from { opacity: 0; transform: scale(1.35) } }
   @media (hover: hover) {
     .why:hover .lab { text-decoration-color: currentColor; }
     .why:hover .arrow { transform: translateX(.3rem); }
-    .why:hover .seal { transform: rotate(27.5deg); }
+    .why:hover .seal { transform: rotate(30deg); }
   }
   .why[aria-expanded="true"] .arrow { transform: rotate(180deg); }
   @media (min-width: 760px) {
     .why .seal { position: absolute; left: 0; top: .2rem; width: 5.75rem; height: 5.75rem; }
   }
-  /* While it works, the ring a seal will be stamped in fills with steps. */
+  /* While it works, the rays of the seal to come go round. */
   .working { position: relative; width: 3.75rem; height: 3.75rem; margin-top: var(--s4); }
   .working i { position: absolute; inset: 0; border-radius: 50%; animation: spin 2.4s steps(24) infinite;
     background: conic-gradient(from 0deg, transparent 10%, var(--accent));
@@ -439,17 +448,35 @@ export const HTML = `<!doctype html>
      theme, because the scheme is the panel's own. */
   .explain {
     color-scheme: dark; --bg: #0b0b0d; --line: #2d2d33; --raise: #18181b;
-    background: var(--bg); color: var(--ink); position: relative; overflow: hidden;
-    padding: clamp(1.5rem, 4vw, 3.25rem) clamp(1.25rem, 4vw, 3.5rem) var(--s6);
+    --pt: 4rem; --px: clamp(1.25rem, 4vw, 3.5rem);
+    background: var(--bg); color: var(--ink); position: relative; overflow: clip;
+    padding: var(--pt) var(--px) var(--s6);
     font-size: var(--f-md);
   }
   .explain.inline-panel { margin: var(--s5) 0 0 calc(-1 * var(--margin)); animation: open .6s var(--ease); }
   @keyframes open { from { clip-path: inset(0 0 100% 0) } to { clip-path: inset(0) } }
-  .sheet-bar { display: none; }
+  /* The panel's own header: it says what this is and closes it, and stays in
+     reach however far down the trace one is. */
+  .sheet-bar { position: sticky; top: 0; height: 0; z-index: 3; }
+  .inline-panel .sheet-bar { top: var(--pt); }
+  .bar-in {
+    position: absolute; inset: calc(-1 * var(--pt)) calc(-1 * var(--px)) auto; height: var(--pt); padding: 0 .625rem 0 var(--px);
+    display: flex; align-items: center; justify-content: space-between; gap: var(--s4);
+  }
+  .bar-in::before {
+    content: ""; position: absolute; z-index: -1; inset: 0 0 -1.25rem; opacity: 0; pointer-events: none; transition: opacity .3s;
+    background: linear-gradient(var(--bg) 72%, transparent);
+  }
+  .explain.over .bar-in::before { opacity: 1; }
+  .bar-in h3 { margin: 0; font: 500 var(--f-sm)/1.2 var(--ui); }
+  .bar-in h3:focus { outline: none; }
   .scrim { position: fixed; inset: 0; z-index: 20; background: rgba(8, 8, 10, .55); animation: fade .25s; }
   @keyframes fade { from { opacity: 0 } }
   /* Wide: the page folds open. What was said stays on the left, readable and
      live, while what happened inside is read beside it. */
+  ::view-transition-old(root) { display: none; }
+  ::view-transition-new(root) { animation: none; }
+  ::view-transition-group(seal) { animation-duration: .75s; animation-timing-function: var(--ease); }
   .explain.side {
     position: fixed; z-index: 10; top: 0; right: 0; bottom: 0; width: var(--side);
     overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #3a3a40 transparent;
@@ -468,33 +495,47 @@ export const HTML = `<!doctype html>
     animation: rise .5s var(--ease);
   }
   @keyframes rise { from { transform: translateY(100%) } }
-  .side .sheet-bar, .sheet .sheet-bar { display: block; position: sticky; top: 0; height: 0; z-index: 3; }
   .sheet-close {
-    position: absolute; right: -.75rem; top: -.75rem; width: 2.75rem; height: 2.75rem; display: grid; place-items: center;
-    border: 0; border-radius: 50%; background: var(--ink); color: var(--bg); cursor: pointer; transition: transform .4s var(--ease);
+    width: 2.75rem; height: 2.75rem; display: grid; place-items: center; flex: none; border: 0; border-radius: 50%;
+    background: none; color: var(--ink); cursor: pointer; transition: transform .4s var(--ease), background var(--fast), color var(--fast);
   }
-  .side .sheet-close { right: -1.5rem; top: -1.75rem; }
-  .side .sheet-bar { top: 3.25rem; } .sheet .sheet-bar { top: 1.5rem; }
-  @media (hover: hover) { .sheet-close:hover { transform: rotate(90deg); } }
+  @media (hover: hover) { .sheet-close:hover { transform: rotate(90deg); background: var(--ink); color: var(--bg); } }
 
-  /* The seal again, opened up: every step told apart, every line legible. */
-  .sign { position: absolute; z-index: 0; right: -5.5rem; top: -7.5rem; width: clamp(19rem, 74%, 33rem); pointer-events: none; }
-  .sign svg { width: 100%; height: auto; }
-  .seal.big .chords { stroke: var(--accent); opacity: .55; }
+  /* The seal again, opened up: every step told apart, and readable. Point at
+     one and the words beside the figure say what it was. */
+  .sign { display: grid; gap: var(--s5) var(--s6); align-items: end; margin: var(--s3) 0 0; }
+  .seal.big { background: none; box-shadow: none; width: 100%; max-width: 24rem; aspect-ratio: 1; cursor: crosshair; touch-action: pan-y; }
+  .seal.big svg { animation-duration: 1.7s; } .seal.big.whole svg { animation: none; }
+  .seal.big path { transition: opacity .2s; }
   .seal.big .read { stroke: var(--ink-faint); } .seal.big .recall { stroke: var(--cool); }
   .seal.big .walk { stroke: var(--accent); } .seal.big .weigh { stroke: var(--warm); } .seal.big .speak { stroke: var(--ink); }
-  /* Every line sets out from its own step at once and arrives where it used. */
-  .seal.big .chords { stroke-dasharray: 180; animation: trace 1.8s .15s var(--ease) backwards; }
-  @keyframes trace { from { stroke-dashoffset: 180 } }
-  .ex-top { position: relative; z-index: 1; padding-top: clamp(9.5rem, 18vw, 17.5rem); }
-  .ex-top h3 {
-    margin: 0; font-family: var(--word); font-weight: 300; font-size: clamp(2.5rem, 1.6rem + 2.7vw, 4.25rem);
-    letter-spacing: -.045em; line-height: .94; max-width: 9em; text-wrap: balance;
-    text-shadow: 0 0 .12em var(--bg), 0 0 .12em var(--bg), 0 0 .12em var(--bg);
+  .seal.big.probing path { opacity: .2; }
+  .seal.big.probing .in, .seal.big.probing .fed { opacity: .7; }
+  .seal.big.probing .on { opacity: 1; }
+  .sign-side { display: grid; align-items: end; min-width: 0; }
+  .sign-side > * { grid-area: 1 / 1; }
+  .legend { margin: 0; padding: 0; list-style: none; font-size: var(--f-sm); color: var(--ink-soft); }
+  .legend li { display: grid; grid-template-columns: .5rem 1fr auto; align-items: center; gap: var(--s3); padding: .4rem 0; border-top: 1px solid var(--line); cursor: default; }
+  .legend li:first-child { border-top: 0; }
+  .legend b { font: 400 1.25rem/1 var(--word); color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+  .probe { visibility: hidden; font-size: var(--f-sm); color: var(--ink-soft); }
+  .probe .nm { display: flex; align-items: baseline; gap: .6rem; color: var(--ink); font: 400 1.375rem/1.15 var(--word); letter-spacing: -.015em; }
+  .probe p { margin: var(--s2) 0 0; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+  .sign.reading .probe { visibility: visible; } .sign.reading .legend { visibility: hidden; }
+  .sign:not(.pinned) .probe .linkbtn { visibility: hidden; }
+  @media (min-width: 640px) { .sign { grid-template-columns: minmax(0, 3fr) minmax(10.5rem, 2fr); } }
+  @media (max-width: 639px) {
+    .seal.big { width: min(100%, 44vh, 21rem); justify-self: center; }
+    .legend { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s4); align-self: start; }
+    .legend li { gap: .5rem; }
+    .legend li:nth-child(2) { border-top: 0; }
+    .sign-side { min-height: 8.5rem; } .probe { align-self: start; } .probe p { -webkit-line-clamp: 3; }
   }
-  .ex-top h3:focus { outline: none; }
-  .ex-top > p { margin: var(--s5) 0 0; font-size: 1.125rem; max-width: 52ch; text-wrap: pretty; }
-  .ex-top > .sign-note { margin: var(--s4) 0 0; font-size: var(--f-sm); color: var(--ink-soft); max-width: 52ch; }
+  .claim {
+    margin: clamp(1.75rem, 4vh, 2.75rem) 0 0; font-family: var(--word); font-weight: 300; font-size: clamp(2.125rem, 1.4rem + 2.1vw, 3.5rem);
+    letter-spacing: -.04em; line-height: 1; max-width: 13em; text-wrap: balance;
+  }
+  .sign-note { margin: var(--s4) 0 0; font-size: var(--f-sm); color: var(--ink-soft); max-width: 52ch; text-wrap: pretty; }
   .tags { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s4); margin-top: var(--s2); font-size: var(--f-sm); color: var(--ink-soft); }
   .tagx + .tagx::before { content: "·"; margin-right: var(--s4); }
   .explain:not(.tech) .enote, .explain:not(.tech) .rej-raw, .explain:not(.tech) .nid,
@@ -513,11 +554,11 @@ export const HTML = `<!doctype html>
   /* THE WALK. One line, and it is the only line in the panel that is drawn in
      vermilion: it runs from your words to the answer without a break, and each
      place it stood is a point on it. */
-  .walk { --x: .5625rem; --in: 2.75rem; margin-top: var(--s5); }
-  .walk > * { position: relative; padding-left: var(--in); }
-  .walk > *::before { content: ""; position: absolute; left: var(--x); top: 0; bottom: 0; width: 1px; background: var(--accent); }
-  .walk > :first-child::before { top: .75rem; }
-  .walk > :last-child::before { bottom: auto; height: .75rem; }
+  .way { --x: .5625rem; --in: 2.75rem; margin-top: var(--s5); }
+  .way > * { position: relative; padding-left: var(--in); }
+  .way > *::before { content: ""; position: absolute; left: var(--x); top: 0; bottom: 0; width: 1.5px; background: var(--accent); }
+  .way > :first-child::before { top: .75rem; }
+  .way > :last-child::before { bottom: auto; height: .75rem; }
   .fnode { padding-bottom: var(--s4); }
   .fhead { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: var(--s1) var(--s3); min-height: 1.5rem; font-size: var(--f-sm); color: var(--ink-soft); }
   .fhead::before {
@@ -550,7 +591,7 @@ export const HTML = `<!doctype html>
 
   /* Arithmetic is not a walk, so there is no line to follow: an equals sign
      and a value, set as large as the claim. */
-  .walk.sum > *::before { content: none; }
+  .way.sum > *::before { content: none; }
   .equation { display: flex; align-items: baseline; gap: var(--s4); padding: var(--s4) 0 0 0 !important; }
   .eqsign, .eqval { font-family: var(--word); font-weight: 260; font-size: clamp(3rem, 2rem + 3.4vw, 5.5rem); line-height: .95; letter-spacing: -.04em; }
   .eqsign { color: var(--accent); }
@@ -588,7 +629,7 @@ export const HTML = `<!doctype html>
   .fanrows > div, .voters div { font-family: var(--word); font-size: 1.125rem; line-height: 1.3; padding: .3rem 0 .3rem var(--s2); overflow-wrap: anywhere; }
   .fanlines { position: absolute; left: 0; top: 0; bottom: calc(-1 * var(--s4)); width: calc(var(--in) - var(--x)); color: var(--accent); }
   .fanlines svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  .walk > .agreement::before { bottom: 0; }
+  .way > .agreement::before { bottom: 0; }
   .fanmore { margin: var(--s2) 0 0; padding-left: var(--s2); font-size: var(--f-sm); color: var(--ink-soft); }
   .voters { margin-top: var(--s2); border-left: 1px solid var(--line); padding-left: var(--s2); }
   .support { display: flex; gap: var(--s3); align-items: flex-start; margin-top: var(--s4); color: var(--ink-soft); max-width: 58ch; }
@@ -600,6 +641,15 @@ export const HTML = `<!doctype html>
   .near-row2 .nt { flex: 1; min-width: 0; font-family: var(--word); font-size: 1.25rem; line-height: 1.3; overflow-wrap: anywhere; }
   .near-row2 .same { box-shadow: inset 0 -1px 0 var(--ink); }
   .near-row2 .ns { flex: none; font-size: var(--f-sm); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+  /* How the routes came out, one mark to a route. */
+  .bouts { display: grid; grid-template-columns: auto 1fr; gap: var(--s2) var(--s5); align-items: center; margin: var(--s4) 0; font-size: var(--f-sm); color: var(--ink-soft); }
+  .bouts span { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .bouts i { width: .875rem; height: .875rem; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink-soft); }
+  .bouts .won { background: var(--accent); box-shadow: none; }
+  .bouts .ran { background: linear-gradient(90deg, var(--ink-soft) 50%, transparent 50%); }
+  .bouts .outgunned { box-shadow: none; border: 1.5px dotted var(--ink-faint); }
+  .bouts .blocked { box-shadow: none; background: radial-gradient(circle, var(--ink-faint) 2px, transparent 2.5px); }
 
   /* A cost is a length spent; a floor is a position on the same scale. One is
      a line, the other a mark across it, and never the reverse. */
@@ -658,6 +708,8 @@ export const HTML = `<!doctype html>
   .dotf.walk { background: var(--accent); }
   .dotf.weigh { border-radius: 0; background: var(--warm); transform: rotate(45deg) scale(.85); }
   .dotf.speak { background: var(--ink); }
+  .trow:focus { outline: none; }
+  .trow.here { background: var(--raise); box-shadow: -.5rem 0 0 var(--raise), inset 2px 0 0 var(--accent); }
   .trow .rep { flex: none; font-size: var(--f-xs); font-weight: 600; color: var(--accent-ink); }
   .trow .dep { flex: none; margin-left: auto; padding-right: var(--s2); font-size: var(--f-xs); color: var(--ink-faint); font-variant-numeric: tabular-nums; }
   .trow .io { display: flex; align-items: center; gap: var(--s2); margin-top: .2rem; font-family: var(--raw); font-size: var(--f-xs); color: var(--ink-faint); min-width: 0; }
@@ -669,7 +721,9 @@ export const HTML = `<!doctype html>
   }
 
   /* ---------------- composer ---------------- */
-  .composer { flex: none; padding: 0 var(--sbw) env(safe-area-inset-bottom, 0px) 0; background: var(--bg); }
+  .composer { position: relative; z-index: 1; flex: none; padding: 0 var(--sbw) env(safe-area-inset-bottom, 0px) 0; background: var(--bg); }
+  /* What scrolls under it sinks into the page instead of being cut by it. */
+  .composer::before { content: ""; position: absolute; left: 0; right: var(--sbw); bottom: 100%; height: 2.5rem; pointer-events: none; background: linear-gradient(transparent, var(--bg)); }
   .thread { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s4); font-size: var(--f-sm); color: var(--ink-soft); }
   .thread > span { flex: 1 1 12rem; min-width: 0; }
   .thread .linkbtn { margin-left: auto; flex: none; }
@@ -694,15 +748,15 @@ export const HTML = `<!doctype html>
   @media (pointer: coarse) { .foot .keys { display: none; } }
   @media (max-height: 560px) {
     .foot { display: none; }
+    .seal.big { max-width: 62vh; }
     .field { padding: var(--s1) 0; } #q { max-height: 5.25rem; min-height: 2.75rem; }
     #send { width: 2.75rem; height: 2.75rem; }
     .msg.me { margin-top: var(--s5); padding-top: var(--s5); }
-    .ex-top { padding-top: 7rem; }
   }
   @media (max-width: 560px) {
     .msg.me { margin-top: var(--s6); padding-top: var(--s6); }
     .act { padding-top: var(--s6); }
-    .walk { --in: 2.125rem; }
+    .way { --in: 2.125rem; }
   }
 
   /* Focus is always visible, in ink rather than in the accent, because the
@@ -863,8 +917,9 @@ export const HTML = `<!doctype html>
   var STILL = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function disc(cv, clear) {
-    var n = 0, lit = [], hot = -1, fill = null, bloom = 1, swell = 0;
+    var n = 0, lit = [], hot = -1, fill = null, live = false, bloom = 1, swell = 0;
     var px = null, py = null, raf = 0, last = 0;
+    var turn = 0, aim = null, from = 0, going = 1, hand = 1;
     function draw(now) {
       raf = 0;
       if (!cv.isConnected) return;
@@ -885,12 +940,12 @@ export const HTML = `<!doctype html>
       g.clearRect(0, 0, w, w);
       var gap = Math.min(36, R * Math.sqrt(Math.PI / n)), reach = Math.max(70, R * .3);
       function at(i) {
-        var d = Math.sqrt((i + .5) / n), a = i * GOLDEN - Math.PI / 2;
+        var d = Math.sqrt((i + .5) / n), a = hand * (i * GOLDEN + turn);
         return [Math.cos(a) * d, Math.sin(a) * d, d];
       }
       // Points make way for words: none is drawn where a line of text runs.
       var box = cv.getBoundingClientRect(), words = clear ? clear().map(function (b) {
-        return [b.left - box.left - 9, b.top - box.top - 1, b.right - box.left + 9, b.bottom - box.top + 1];
+        return [b.left - box.left - 9, b.top - box.top - 5, b.right - box.left + 9, b.bottom - box.top + 5];
       }) : [];
       function covered(x, y, r) {
         for (var k = 0; k < words.length; k++) {
@@ -898,6 +953,38 @@ export const HTML = `<!doctype html>
           if (x + r > b[0] && x - r < b[2] && y + r > b[1] && y - r < b[3]) return true;
         }
         return false;
+      }
+      // Which way up a disc of points is means nothing, so it is turned like a
+      // dial until no lit point lies under a word.
+      if (aim === null && lit.length) {
+        var keep = clear.title().map(function (b) {
+          var h = (b.bottom - b.top) * .16;
+          return [b.left - box.left, b.top - box.top + h, b.right - box.left, b.bottom - box.top - h];
+        }).concat(words), was = turn, wasHand = hand, best = -1e9, view = scroller.getBoundingClientRect();
+        var bestHand = hand;
+        // Clear of every word first, and then, if there is a choice, on screen.
+        // The spiral may also wind the other way, on arrival only: nothing on
+        // screen could be seen to do it.
+        for (var s = 0; s < (bloom < .05 ? 360 : 180) && best < 220; s++) {
+          turn = was + (s % 180) * Math.PI / 90;
+          hand = s < 180 ? wasHand : -wasHand;
+          var room = 20, shown = 20;
+          lit.forEach(function (i) {
+            var p = at(i), x = R + p[0] * R * .97, y = R + p[1] * R * .97;
+            keep.forEach(function (b) {
+              room = Math.min(room, Math.max(b[0] - x, x - b[2], b[1] - y, y - b[3]));
+            });
+            shown = Math.min(shown, view.right - box.left - x, y + box.top - view.top);
+          });
+          if (room * 10 + shown > best) { best = room * 10 + shown; aim = turn; bestHand = hand; }
+        }
+        hand = bestHand;
+        turn = was; from = was; going = bloom < 1 || STILL.matches ? 1 : 0;
+      }
+      if (aim !== null && turn !== aim) {
+        going = Math.min(1, going + dt / 1400);
+        turn = going === 1 ? aim : from + (aim - from) * (1 - Math.pow(1 - going, 4));
+        more = more || going < 1;
       }
       function dot(x, y, r) { g.moveTo(x + r, y); g.arc(x, y, r, 0, 6.2832); }
       function put(i, r) {
@@ -916,7 +1003,12 @@ export const HTML = `<!doctype html>
         g.globalAlpha = .3; g.beginPath();
         for (var k = Math.ceil(fill * n); k < n; k++) put(k, gap * .1);
         g.fill(); g.globalAlpha = 1; g.beginPath();
-        for (k = 0; k < fill * n; k++) put(k, 0);
+        var edge = live ? Math.max(0, fill * n - 34) : fill * n;
+        for (k = 0; k < edge; k++) put(k, 0);
+        g.fill();
+        // The ones arriving now, at the edge of what is already here.
+        g.fillStyle = red; g.beginPath();
+        for (k = Math.ceil(edge); k < fill * n; k++) put(k, gap * .42);
         g.fill();
       } else {
         g.beginPath();
@@ -950,8 +1042,8 @@ export const HTML = `<!doctype html>
       if (more) wake();
     }
     function wake() { if (!raf) raf = requestAnimationFrame(draw); }
-    if (window.ResizeObserver) new ResizeObserver(wake).observe(cv);
-    if (document.fonts) document.fonts.ready.then(wake);
+    if (window.ResizeObserver) new ResizeObserver(function () { aim = null; wake(); }).observe(cv);
+    if (document.fonts) document.fonts.ready.then(function () { aim = null; wake(); });
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', wake);
     return {
       /** Show a memory of this many notes, and light the ones listed below it.
@@ -970,10 +1062,10 @@ export const HTML = `<!doctype html>
           used[i] = 1;
           return i;
         });
-        hot = -1; wake();
+        hot = -1; aim = null; last = performance.now(); wake();
         return per;
       },
-      fill: function (share) { n = 1600; fill = share; wake(); },
+      fill: function (share, arriving) { n = 1600; fill = share; live = arriving; wake(); },
       hot: function (k) { if (k >= 0) { swell = Math.min(swell, .4); hot = k; } else hot = -1; last = performance.now(); wake(); },
       lens: function (x, y) { px = x; py = y; wake(); }
     };
@@ -1070,7 +1162,7 @@ export const HTML = `<!doctype html>
       meter.firstElementChild.style.width = pct.toFixed(2) + '%';
 
       $('figure').hidden = false;
-      bootDisc.fill(s.have / s.total);
+      bootDisc.fill(s.have / s.total, active);
       $('pct').innerHTML = pct.toFixed(1) + '<small>%</small>';
       $('of').textContent = bytes(s.have) + ' of ' + bytes(s.total);
 
@@ -1194,7 +1286,7 @@ export const HTML = `<!doctype html>
     var cv = el('canvas', 'field-disc');
     cv.setAttribute('aria-hidden', 'true');
     hero.appendChild(cv);
-    var field = disc(cv, function () {
+    function clear() {
       // The header stands still while the disc scrolls under it, and brings its
       // own ground once it does: it is only in the way at the top.
       var out = lines(Array.from(hero.querySelectorAll('p')));
@@ -1203,8 +1295,13 @@ export const HTML = `<!doctype html>
           out.push(n.getBoundingClientRect());
         });
       }
+      // And it sets behind the line the index begins at, as behind a horizon.
+      var sea = hero.getBoundingClientRect();
+      out.push({ left: -9999, right: 9999, top: sea.bottom + 1, bottom: sea.bottom + 9999 });
       return out;
-    });
+    }
+    clear.title = function () { return lines([h]); };
+    var field = disc(cv, clear);
     if (window.matchMedia('(hover: hover)').matches && !STILL.matches) {
       hero.onmousemove = function (e) {
         var b = cv.getBoundingClientRect();
@@ -1276,6 +1373,7 @@ export const HTML = `<!doctype html>
     main.appendChild(list);
     w.appendChild(box);
     log.appendChild(w);
+    document.querySelector('header').classList.add('titled');
 
     var shuffle = el('button', 'linkbtn ex-more', 'Show other examples');
     main.appendChild(shuffle);
@@ -1407,7 +1505,7 @@ export const HTML = `<!doctype html>
         // is most likely to tap twice would answer the second tap with
         // nothing. Load the question and let the composer show it arrived.
         if (draft || busy) { focusComposer(); return; }
-        send();
+        send(spot(v1));
       };
       list.appendChild(b);
     });
@@ -1437,35 +1535,130 @@ export const HTML = `<!doctype html>
     'cast': 'applied a learnt pattern'
   };
 
-  /** THE SEAL.  Sema is Greek for a sign, and every answer is signed with one,
-   *  drawn from its own trace and from nothing else: a point for each step, in
-   *  the order they ran, turned by the golden angle from the one before; a line
-   *  from each step to every earlier one whose output it used. The same steps
-   *  draw the same seal, always. "big" is the same drawing opened up, with the
-   *  five families of work told apart. */
-  function seal(x, big) {
-    var t = x.trace || [], n = Math.max(1, t.length), at = {}, fam = {}, lines = '';
-    t.forEach(function (s, i) { at[s.i] = i; });
-    function pt(i) {
-      var d = 84 * Math.sqrt((i + .5) / n), a = i * GOLDEN - Math.PI / 2;
-      return (100 + d * Math.cos(a)).toFixed(1) + ' ' + (100 + d * Math.sin(a)).toFixed(1);
+  /** The shape of a trace: where each row's own work ends, what it ran inside,
+   *  and how deep the nesting goes. Rows come in order, each before everything
+   *  that ran inside it. */
+  function shape(t) {
+    var at = {}, end = [], up = [], deep = 0;
+    t.forEach(function (s, i) { at[s.i] = i; end.push(i + 1); deep = Math.max(deep, s.depth); });
+    for (var i = t.length - 1; i >= 0; i--) {
+      var p = at[t[i].parent];
+      up[i] = p != null && p < i ? p : -1;
+      if (up[i] >= 0) end[p] = Math.max(end[p], end[i]);
     }
-    t.forEach(function (s, i) {
-      fam[s.family] = (fam[s.family] || '') + 'M' + pt(i) + 'h0';
-      (s.from || []).forEach(function (j) {
-        if (at[j] != null) lines += 'M' + pt(i) + 'L' + pt(at[j]);
-      });
+    return { at: at, end: end, up: up, step: 70 / (deep + 1) };
+  }
+
+  /** THE SEAL.  Sema is Greek for a sign, and every answer is signed with one,
+   *  engraved from its own trace and from nothing else, clockwise from the top.
+   *  A row that ran others inside it is a ring round them, one step further out
+   *  for each level; a row that ran nothing is a ray, from its level to the rim.
+   *  The same steps engrave the same seal, always. "big" is the same drawing
+   *  opened up, one path to a row, with the five families of work told apart. */
+  function seal(x, big) {
+    var t = x.trace || [], n = t.length, s = shape(t), rings = '', rays = '', each = '';
+    function p(r, a) { return (100 + r * Math.sin(a)).toFixed(1) + ' ' + (100 - r * Math.cos(a)).toFixed(1); }
+    t.forEach(function (row, i) {
+      var unit = 2 * Math.PI / n, r = 18 + s.step * row.depth, d;
+      var ring = s.end[i] > i + 1;
+      if (ring) {
+        var a = i * unit + unit * .3, b = s.end[i] * unit - unit * .3;
+        d = 'M' + p(r, a) + 'A' + r + ' ' + r + ' 0 ' + (b - a > Math.PI ? 1 : 0) + ' 1 ' + p(r, b);
+        rings += d;
+      } else {
+        d = 'M' + p(r, (i + .5) * unit) + 'L' + p(88, (i + .5) * unit);
+        rays += d;
+      }
+      if (big) each += '<path class="' + row.family + (ring ? ' ring' : '') + '" d="' + d + '"/>';
     });
-    var u = 1 / Math.sqrt(n);
-    function px(k, lo, hi) { return Math.max(lo, Math.min(hi, k * u)).toFixed(2); }
-    return '<svg class="seal' + (x.outcome === 'silent' ? ' blank' : '') + (big ? ' big' : '') +
-      '" viewBox="0 0 200 200" aria-hidden="true">' +
-      (big ? '' : '<circle class="disc" cx="100" cy="100" r="99"/>') +
-      '<path class="chords" stroke-width="' + (big ? px(4, .16, .6) : px(8 * Math.min(1, 12 * u), .06, 1.7)) + '" d="' + lines + '"/>' +
-      Object.keys(fam).map(function (k) {
-        return '<path class="tk ' + k + '" stroke-width="' + (big ? px(34, .8, 7) : px(50, 1.2, 10)) +
-          '" d="' + fam[k] + '"/>';
-      }).join('') + '</svg>';
+    var w = Math.max(big ? .6 : .3, Math.min(big ? 2.4 : 3.2, (big ? 165 : 200) / Math.max(1, n))).toFixed(2);
+    return '<span class="seal' + (x.outcome === 'silent' ? ' blank' : '') + (big ? ' big' : '') +
+      '" aria-hidden="true"><svg viewBox="' + (big ? '11 11 178 178' : '0 0 200 200') + '" stroke-width="' + w + '">' +
+      (big ? each : '<path stroke-width="2.4" d="' + rings + '"/><path d="' + rays + '"/>') +
+      '</svg></span>';
+  }
+
+  // The five kinds of work a step can be, in the words the panel uses.
+  var FAMILY = [['read', 'reading you'], ['recall', 'searching memory'], ['walk', 'reasoning'],
+    ['weigh', 'choosing'], ['speak', 'answering']];
+
+  /** The figure at the head of the explanation: the seal opened up, what its
+   *  colours are, and, for whichever step is pointed at, what that step was.
+   *  "find" takes the reader to the same step in the trace. */
+  function figure(x, find) {
+    var t = x.trace, n = t.length, s = shape(t);
+    var fig = el('div', 'sign');
+    fig.innerHTML = seal(x, true);
+    var big = fig.firstChild, paths = big.querySelectorAll('path');
+    var side = el('div', 'sign-side'), key = el('ul', 'legend'), probe = el('div', 'probe');
+    probe.setAttribute('aria-hidden', 'true');   // the trace says all of it, in order
+    FAMILY.forEach(function (k) {
+      var some = t.filter(function (r) { return r.family === k[0]; }).length;
+      if (!some) return;
+      var li = el('li');
+      li.appendChild(el('i', 'dotf ' + k[0]));
+      li.appendChild(el('span', null, k[1]));
+      li.appendChild(el('b', null, group(some)));
+      li.onmouseenter = function () { light(function (r) { return r.family === k[0] ? 'on' : ''; }); };
+      li.onmouseleave = function () { light(null); };
+      key.appendChild(li);
+    });
+    side.appendChild(key);
+    side.appendChild(probe);
+    fig.appendChild(side);
+
+    function light(how) {
+      big.classList.toggle('probing', !!how);
+      paths.forEach(function (p, i) {
+        p.classList.remove('on', 'in', 'fed');
+        var c = how && how(t[i], i);
+        if (c) p.classList.add(c);
+      });
+    }
+    /** The row under the pointer: the ray it is on, or the ring round it. */
+    function under(e) {
+      var b = big.getBoundingClientRect();
+      var dx = (e.clientX - b.left) / b.width * 178 - 89, dy = (e.clientY - b.top) / b.height * 178 - 89;
+      var r = Math.sqrt(dx * dx + dy * dy), a = Math.atan2(dx, -dy);
+      if (r < 10 || r > 96) return -1;
+      var i = Math.min(n - 1, Math.floor((a < 0 ? a + 2 * Math.PI : a) / (2 * Math.PI) * n));
+      var level = Math.max(0, Math.round((r - 18) / s.step));
+      while (t[i].depth > level && s.up[i] >= 0) i = s.up[i];
+      return i;
+    }
+    var shown = -1, pinned = false;
+    function show(i) {
+      if (i === shown) return;
+      shown = i;
+      fig.classList.toggle('reading', i >= 0);
+      if (i < 0) { light(null); return; }
+      var row = t[i], used = (row.from || []).map(function (j) { return s.at[j]; });
+      light(function (r, j) {
+        return j === i ? 'on' : j > i && j < s.end[i] ? 'in' : used.indexOf(j) >= 0 ? 'fed' : '';
+      });
+      probe.textContent = '';
+      var nm = el('div', 'nm');
+      nm.appendChild(el('i', 'dotf ' + row.family));
+      nm.appendChild(el('span', null, row.label + (row.repeat > 1 ? ' ×' + row.repeat : '')));
+      probe.appendChild(nm);
+      if (row.plain) probe.appendChild(el('p', null, row.plain));
+      var go = el('button', 'linkbtn', 'Find it in the trace');
+      go.type = 'button';
+      go.tabIndex = -1;
+      go.onclick = function () { find(i); };
+      probe.appendChild(go);
+    }
+    big.onpointermove = function (e) { if (e.pointerType !== 'touch' && !pinned) show(under(e)); };
+    big.onpointerleave = function (e) { if (e.pointerType !== 'touch' && !pinned) show(-1); };
+    // A click holds a step still, so the words beside it can be read and used;
+    // the same step again, or the empty middle, lets go.
+    big.onclick = function (e) {
+      var i = under(e);
+      pinned = i >= 0 && !(pinned && i === shown);
+      show(pinned ? i : -1);
+      fig.classList.toggle('pinned', pinned);
+    };
+    return fig;
   }
 
   /** One act of the explanation: a title, a line of orientation, and then the
@@ -1581,14 +1774,17 @@ export const HTML = `<!doctype html>
     var silent = x.outcome === 'silent';
 
     /* ── the verdict ─────────────────────────────────────────────────── */
-    var sign = el('div', 'sign');
-    sign.innerHTML = seal(x, true);
-    root.appendChild(sign);
     var top = el('div', 'ex-top');
-    top.appendChild(el('h3', null, silent
-      ? 'Why Sema stayed silent'
-      : 'How Sema reached this answer'));
-    top.appendChild(el('p', null, x.headline));
+    var trail = null, trailRows = [];
+    if (x.trace.length) {
+      top.appendChild(figure(x, function (i) {
+        trail.open = true;
+        trailRows.forEach(function (r, j) { r.classList.toggle('here', j === i); });
+        trailRows[i].scrollIntoView({ block: 'center' });
+        trailRows[i].focus({ preventScroll: true });
+      }));
+    }
+    top.appendChild(el('p', 'claim', x.headline));
 
     var tags = el('div', 'tags');
     var hops = x.chain.links.filter(function (l) { return l.move !== 'recognise'; }).length;
@@ -1602,10 +1798,13 @@ export const HTML = `<!doctype html>
       tags.appendChild(el('span', 'tagx', PROVENANCE[x.provenance]));
     }
     if (tags.firstChild) top.appendChild(tags);
-    top.appendChild(el('p', 'sign-note',
-      'The figure above is this ' + (silent ? 'silence' : 'answer') + ', drawn from its trace: a point for ' +
-      (x.trace.length === 1 ? 'its one row' : 'each of its ' + group(x.trace.length) + ' rows') +
-      ', in order from the centre, and a line to every earlier one it used.'));
+    if (x.trace.length) {
+      top.appendChild(el('p', 'sign-note',
+        'The figure is this ' + (silent ? 'silence' : 'answer') + ', engraved from its trace. Clockwise from the top: a ray for ' +
+        (x.trace.length === 1 ? 'its one row' : 'each of its ' + group(x.trace.length) + ' rows') +
+        ', and a ring around those that ran inside another. ' +
+        (window.matchMedia('(hover: none)').matches ? 'Tap' : 'Point at') + ' one to read it.'));
+    }
 
     // Sema's own notes are the auditable record and have to stay reachable, but
     // printed inline they put a cost float on every row. One switch, off by
@@ -1775,7 +1974,7 @@ export const HTML = `<!doctype html>
         'every arrow is a move it actually made. Nothing below was invented — it is all ' +
         'notes Sema was given.');
 
-      var walk = el('div', 'walk');
+      var walk = el('div', 'way');
       var nodes = x.chain.nodes, links = x.chain.links;
       // When the stored note is your sentence word for word, "your words" and
       // "the note" are ONE place; two boxes with an arrow between them would
@@ -2041,6 +2240,27 @@ export const HTML = `<!doctype html>
           '</b> different ways of reaching an answer.';
       }
       a3.appendChild(sum);
+      var STATE = {
+        won: 'took the answer', empty: 'ran, found nothing',
+        ran: 'in play', outgunned: 'never run', blocked: 'cannot apply'
+      };
+      var bouts = el('div', 'bouts');
+      Object.keys(STATE).forEach(function (k) {
+        var some = w.routes.filter(function (rt) { return rt.state === k; });
+        if (!some.length) return;
+        var name = el('div', null, STATE[k]);
+        name.appendChild(el('span', 'sr', ': ' + some.length));
+        bouts.appendChild(name);
+        var marks = el('span');
+        marks.setAttribute('aria-hidden', 'true');
+        some.forEach(function (rt) {
+          var m = el('i', k);
+          m.title = upper(rt.label);
+          marks.appendChild(m);
+        });
+        bouts.appendChild(marks);
+      });
+      a3.appendChild(bouts);
       a3.appendChild(el('p', 'caption',
         'Cost is what a route leaves unexplained plus the moves it takes. It is a ' +
         'cost, never a confidence — two routes can cost the same and one be wrong.'));
@@ -2059,10 +2279,6 @@ export const HTML = `<!doctype html>
       var ran = { won: 1, empty: 1 };
       var worst = 1;
       w.routes.forEach(function (rt) { if (rt.grade != null && rt.grade > worst) worst = rt.grade; });
-      var STATE = {
-        won: 'took the answer', empty: 'ran, found nothing',
-        ran: 'in play', outgunned: 'never run', blocked: 'cannot apply'
-      };
       var ladder = el('div', 'ladder');
       w.routes.forEach(function (rt) {
         // A measured cost is a length spent; a floor is only a position on the
@@ -2146,7 +2362,7 @@ export const HTML = `<!doctype html>
 
     /* ── the complete trace, in the engine's own nesting ─────────────── */
     if (x.trace && x.trace.length) {
-      var det2 = el('details', 'more');
+      var det2 = trail = el('details', 'more');
       det2.appendChild(el('summary', null,
         (x.traceCapped ? 'The trace — ' : 'The complete trace — ') +
         plural(x.stepCount, 'step') +
@@ -2157,8 +2373,7 @@ export const HTML = `<!doctype html>
         'before everything it ran inside, with that work indented beneath it — so ' +
         'the first row is the whole response, not the first thing that happened.'));
       var tkey = el('div', 'tree-key');
-      [['read', 'reading you'], ['recall', 'searching memory'], ['walk', 'reasoning'],
-       ['weigh', 'choosing'], ['speak', 'answering']].forEach(function (k) {
+      FAMILY.forEach(function (k) {
         var s = el('span');
         s.appendChild(el('i', 'dotf ' + k[0]));
         s.appendChild(document.createTextNode(k[1]));
@@ -2199,6 +2414,8 @@ export const HTML = `<!doctype html>
         }
         if (t.note) body.appendChild(el('div', 'enote', t.note));
         row.appendChild(body);
+        row.tabIndex = -1;
+        trailRows.push(row);
         tree.appendChild(row);
       });
       in2.appendChild(tree);
@@ -2263,6 +2480,7 @@ export const HTML = `<!doctype html>
     if (!w || w.classList.contains('retired')) return;
     w.classList.add('retired');
     w.querySelector('.hero').remove();
+    document.querySelector('header').classList.remove('titled');
   }
 
   /** How large a reply is set: as large as its own length allows. A bare
@@ -2335,8 +2553,9 @@ export const HTML = `<!doctype html>
       if (scrim) { scrim.remove(); scrim = null; inertBehind(false); }
       var had = mode !== 'inline' || panel.contains(document.activeElement);
       panel.remove(); panel = null; mode = '';
+      scroller.removeEventListener('scroll', ground);
       closeOpenSheet = placeOpen = null;
-      document.body.classList.remove('split');
+      document.body.classList.remove('split', 'inlay');
       btn.setAttribute('aria-expanded', 'false');
       // It took the focus with it when it opened; give it back.
       if (had) { try { btn.focus({ preventScroll: true }); } catch (e) { btn.focus(); } }
@@ -2356,6 +2575,7 @@ export const HTML = `<!doctype html>
       panel.classList.add(mode === 'inline' ? 'inline-panel' : mode);
       (mode === 'inline' ? msg : document.body).appendChild(panel);
       document.body.classList.toggle('split', mode === 'side');
+      document.body.classList.toggle('inlay', mode === 'inline');
       if (mode === 'sheet') {
         // The scrim makes it modal to the eye; these make it modal to everyone
         // else.
@@ -2373,8 +2593,33 @@ export const HTML = `<!doctype html>
       if (held) held.focus({ preventScroll: true });   // moving it dropped the focus
     }
 
+    /** The panel's header takes a ground of its own once words pass under it. */
+    function ground() {
+      if (panel) panel.classList.toggle('over', mode === 'inline'
+        ? panel.getBoundingClientRect().top < scroller.getBoundingClientRect().top
+        : panel.scrollTop > 8);
+    }
+
+    var opening = false;
     btn.onclick = function () {
       if (panel) { close(); return; }
+      if (opening) return;
+      if (!document.startViewTransition || !SIDE.matches || STILL.matches) { open(); return; }
+      // The seal is one thing in two sizes, so it travels: the small one goes
+      // over the fold and opens up.
+      var mark = btn.querySelector('.seal'), far = null;
+      opening = true;
+      mark.style.viewTransitionName = 'seal';
+      document.startViewTransition(function () {
+        opening = false;
+        mark.style.viewTransitionName = '';
+        if (!btn.isConnected) return;
+        open();
+        far = panel.querySelector('.seal.big');
+        if (far) { far.classList.add('whole'); far.style.viewTransitionName = 'seal'; }
+      }).finished.finally(function () { if (far) far.style.viewTransitionName = ''; });
+    };
+    function open() {
       if (closeOpenSheet) closeOpenSheet();   // one open at a time
       panel = renderExplanation(x);
       panel.id = panelId;
@@ -2387,9 +2632,14 @@ export const HTML = `<!doctype html>
       closer.setAttribute('aria-label', 'Close the explanation');
       closer.innerHTML = svg('<path d="M6 6l12 12M18 6L6 18"/>', 18);
       closer.onclick = close;
-      bar.appendChild(closer);
+      var barIn = el('div', 'bar-in');
+      barIn.appendChild(el('h3', null, x.outcome === 'silent' ? 'Why Sema stayed silent' : 'How Sema reached this answer'));
+      barIn.appendChild(closer);
+      bar.appendChild(barIn);
       panel.insertBefore(bar, panel.firstChild);
       place();
+      panel.onscroll = ground;
+      scroller.addEventListener('scroll', ground, { passive: true });
       btn.setAttribute('aria-expanded', 'true');
       closeOpenSheet = close;
       placeOpen = place;
@@ -2405,7 +2655,7 @@ export const HTML = `<!doctype html>
         // is about where the reader can see it.
         if (mode === 'side') msg.scrollIntoView({ block: 'center' });
       }
-    };
+    }
     msg.appendChild(btn);
   }
 
@@ -2415,7 +2665,23 @@ export const HTML = `<!doctype html>
       .catch(function () { setState('unavailable'); $('dot').className = 'dot bad'; });
   }
 
-  function send() {
+  /** Words keep their identity when they change place: what was in the box, or
+   *  on a line of the index, is what now stands in the conversation. */
+  function fly(node, from) {
+    if (!from || STILL.matches || !node.animate) return;
+    var to = node.getBoundingClientRect();
+    var k = from.size / parseFloat(getComputedStyle(node).fontSize);
+    node.animate([{
+      transformOrigin: '0 0',
+      transform: 'translate(' + (from.x - to.left) + 'px,' + (from.y - to.top) + 'px) scale(' + k + ')'
+    }, { transformOrigin: '0 0', transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.2, .7, .1, 1)' });
+  }
+  function spot(node) {
+    var b = node.getBoundingClientRect(), cs = getComputedStyle(node);
+    return { x: b.left, y: b.top + parseFloat(cs.paddingTop), size: parseFloat(cs.fontSize) };
+  }
+
+  function send(from) {
     var text = $('q').value.trim();
     if (!text || busy) return;
     var failed = false;
@@ -2427,12 +2693,13 @@ export const HTML = `<!doctype html>
     var mine = epoch;
     syncSend();
     working(true);
+    from = from && from.size ? from : spot($('q'));
     $('q').value = '';
     resize();
 
     retireWelcome();
 
-    addMessage('me', text);
+    var mineMsg = addMessage('me', text);
     turns++;
     paintThread();
     var pending = addMessage('ai', null);
@@ -2441,6 +2708,7 @@ export const HTML = `<!doctype html>
     pending.msg.classList.add('busy');
     pending.msg.appendChild(ring);
     toBottom();
+    fly(mineMsg.bubble, from);
 
     function rest() { ring.remove(); pending.msg.classList.remove('busy'); }
 
@@ -2521,7 +2789,7 @@ export const HTML = `<!doctype html>
     var narrow = window.matchMedia('(max-width: 560px)').matches;
     $('thread-txt').textContent = turns < 2 ? '' : narrow
       ? 'Reading ' + plural(turns - 1, 'earlier turn') + ' \u2014 answers can drift.'
-      : 'Sema is also reading the ' + plural(turns - 1, 'earlier turn') +
+      : 'Sema is also reading the ' + (turns === 2 ? 'earlier turn' : plural(turns - 1, 'earlier turn')) +
         ' in this thread, so answers can drift.';
     // Starting a new conversation is the HEADER's job and says so there; the
     // bar carried a second, differently-named button for the same action.
@@ -2628,7 +2896,7 @@ export const HTML = `<!doctype html>
     // it or the reader lands in a list of cards with no heading.
     ex.scrollIntoView({ block: 'start', behavior: 'smooth' });
   };
-  $('send').onclick = send;
+  $('send').onclick = function () { send(); };
   $('q').addEventListener('input', resize);
   syncSend();   // the app opens on an empty field
   var hardKeyboard = window.matchMedia('(pointer: fine)').matches;

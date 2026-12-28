@@ -149,20 +149,35 @@ yourself — point `SEMA_DATA_DIR` at it and the bootstrap is bypassed entirely.
 ## What the UI does
 
 - **Every answer is signed.** _Sema_ is Greek for a sign, so each answer carries
-  a seal, drawn from its own trace and from nothing else: a point for each row
-  of the trace, in order, turned by the golden angle from the one before, and a
-  line from each to every earlier one whose output it used. The same steps draw
-  the same seal, always. An answer is stamped in solid vermilion; a silence
-  leaves the outline and no ink. Opened up at the head of the explanation, it is
-  the same drawing with the five kinds of work told apart.
+  a seal, engraved from its own trace and from nothing else, clockwise from the
+  top: a ray for each row of the trace, and a ring around the rows that ran
+  inside another, one step further out for each level. The same steps engrave
+  the same seal, always, and two different answers do not look alike. An answer
+  is stamped in solid vermilion; a silence leaves the outline and no ink. While
+  the engine works, the rays of the seal to come go round in its place.
+
+- **The seal opens into an instrument.** At the head of the explanation it is
+  the same drawing with the five kinds of work told apart and counted. Point at
+  a ray or a ring (tap, on a phone) and the words beside it say what that step
+  was, while the steps whose output it used stay lit; hold it with a click and
+  it leads to the same step in the trace. On a wide screen the small seal
+  travels over the fold and becomes the large one, because they are one thing.
 
 - **The memory is drawn at its real size.** The disc on the welcome screen is a
   stated number of notes per point ("each point is 50 of its notes"), packed by
   the golden angle, and the red points stand for the notes listed under it —
-  point at a line and its point answers. The disc makes way for text: no point
-  is drawn where a line of words runs, at any width. During the first download
-  it is the progress figure, filling outward as the memory arrives. It draws
-  only when something changes, because the engine is reasoning on the same CPU.
+  point at a line and its point answers. The disc makes way for text: no black
+  point is drawn where a line of words runs, the letters of the title keep a
+  halo of paper, and it sets behind the line the index begins at. Which way up
+  it is means nothing, so it turns like a dial until the red points stand clear
+  of the words, and turns again when other examples are shown. During the first
+  download it is the progress figure, filling outward, with the points arriving
+  now in vermilion at its edge. It draws only when something changes, because
+  the engine is reasoning on the same CPU.
+
+- **Words keep their identity when they move.** The question you send rises out
+  of the box, or off the line of the index you picked, into its place in the
+  conversation. It is the same text in the same face, so it is shown to be.
 
 - **The typeface says who is speaking.** Serif is verbatim: what you typed (it
   leans), what Sema answered, what a stored note says (they stand upright). Sans
@@ -181,7 +196,8 @@ yourself — point `SEMA_DATA_DIR` at it and the bootstrap is bypassed entirely.
   where there is room: beside the conversation from 1100px, in the flow under
   its answer below that, and as a sheet from the bottom edge on a phone. A
   window that crosses a boundary while it is open takes the panel with it, focus
-  included. One is open at a time, and Escape closes it.
+  included. Its own header, with what it is and the way to close it, stays in
+  reach all the way down the trace. One is open at a time, and Escape closes it.
 
 - **One accent, and it means one thing.** Vermilion marks what the engine did. A
   failure is never drawn in it: an error is the page turned over, paper letters
@@ -281,7 +297,8 @@ yourself — point `SEMA_DATA_DIR` at it and the bootstrap is bypassed entirely.
   answer exists in memory, without the reassuring tick.
 
   **What it weighed.** One line: how many ways of answering it had, which one it
-  took, and what that cost. The engine's full cost ladder — read from its own
+  took, and what that cost, with one mark for each route under it, sorted by how
+  it came out. The engine's full cost ladder — read from its own
   `decideGrounding` payload rather than scraped out of prose — is one click
   below, because it is the most technical content in the panel and it measured
   38–49% of the panel's height when it was an act of its own. Two different
