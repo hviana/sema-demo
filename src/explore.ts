@@ -28,6 +28,10 @@ const PREVIEW_BYTES = 220;
 /** Hard ceiling on results per request. */
 const MAX_LIMIT = 24;
 
+/** How far each browse moves on: the golden ratio's fraction, whose multiples
+ *  never land on the same place twice and stay evenly spread over the space. */
+const STRIDE = (Math.sqrt(5) - 1) / 2;
+
 /** One stored experience pair, as the interface shows it.  ALIASED to the
  *  engine's own pair rather than restated, so a field cannot drift. */
 export type Pair = CorpusTextPair;
@@ -65,8 +69,10 @@ function render(mind: Mind, id: number, cap: number): [string, boolean] {
 /** Reads the trained store as data — never writes, never trains. */
 export class ExploreService {
   #mind: Mind | null = null;
-  /** Where the next browse starts.  The engine strides from the caller's own
-   *  offset, so advancing it shows different notes without a random draw. */
+  /** Where the next browse starts, as a FRACTION of the id space in [0, 1):
+   *  the engine takes the offset modulo 1, so a whole number is no offset at
+   *  all.  It strides from here, so advancing it shows different notes without
+   *  a random draw. */
   #from = 0;
 
   attach(mind: Mind): void {
@@ -107,7 +113,7 @@ export class ExploreService {
     const n = this.#bounded(limit);
     const t0 = performance.now();
     const out = mind.sampleCorpus(n, this.#from);
-    this.#from += n;
+    this.#from = (this.#from + STRIDE) % 1;
     return {
       query: "",
       pairs: out.pairs.map((p) => ({
