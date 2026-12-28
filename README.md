@@ -148,53 +148,62 @@ yourself — point `SEMA_DATA_DIR` at it and the bootstrap is bypassed entirely.
 
 ## What the UI does
 
-- **The scale is in `rem`, so the interface belongs to the reader.** Type,
-  space, radii and the 44px touch minimum are all expressed against the root
-  font size — at the default 16px every value is exactly the pixel number it
-  replaces, and a reader who has raised their default gets a larger _interface_
-  rather than larger text in boxes built for smaller text. The reading measure
-  scales with it, so a bigger font still buys the same number of words per line.
-  Verified by rendering at a 20px root and by a pixel-identical diff at 16.
+- **Every answer is signed.** _Sema_ is Greek for a sign, so each answer carries
+  a seal, drawn from its own trace and from nothing else: a point for each row
+  of the trace, in order, turned by the golden angle from the one before, and a
+  line from each to every earlier one whose output it used. The same steps draw
+  the same seal, always. An answer is stamped in solid vermilion; a silence
+  leaves the outline and no ink. Opened up at the head of the explanation, it is
+  the same drawing with the five kinds of work told apart.
 
-- **One column — the same one — at every width.** The reading measure is a
-  token, `--measure`, and every band of the app is `min(var(--measure), 100%)`:
-  header, prose, boot card, conversation, explorer, composer, footer. The page
-  therefore has one left edge and one right edge, and a region cannot quietly
-  grow its own. Past 1040px the token itself steps up one notch and the example
-  cards use that width two-up — the column widens, nothing breaks out of it, and
-  prose keeps its own cap in `ch` so the sentences do not widen with it. Because
-  the conversation scrolls and the header and composer do not, a classic
-  scrollbar takes its width out of exactly one of the three, and the column
-  centred inside it lands half a scrollbar left of the other two. The scroller
-  reserves that gutter unconditionally (`scrollbar-gutter: stable`) and the two
-  bands that do not scroll reserve the same width on the same side, from a
-  `--sbw` measured once at startup — so all three centre inside the same box at
-  every width, and on a phone, where scrollbars overlay, `--sbw` is `0px` and
-  none of it reserves anything. Reserving on _both_ edges was the first attempt
-  and was worse: above the measure the three agreed, below it the conversation
-  lost 15px on each side while the header went on hugging the viewport. Below
-  1040 there are two width thresholds (560 for "wide enough for a label gutter",
-  768 for "room for a step more air") and one height threshold, because **a
-  phone in landscape is 740×360 — wider than any phone breakpoint and shorter
-  than any of them account for.** The explanation sheet, the act gutters, the
-  boot card and the composer all key off the short dimension too. Where a layout
-  can respond without a breakpoint at all it does: the search field states the
-  width its placeholder needs and the button steps down to its own line exactly
-  when that width stops being available — keeping the trailing edge it has at
-  every other width, rather than jumping to the opposite side of the field.
+- **The memory is drawn at its real size.** The disc on the welcome screen is a
+  stated number of notes per point ("each point is 50 of its notes"), packed by
+  the golden angle, and the red points stand for the notes listed under it —
+  point at a line and its point answers. The disc makes way for text: no point
+  is drawn where a line of words runs, at any width. During the first download
+  it is the progress figure, filling outward as the memory arrives. It draws
+  only when something changes, because the engine is reasoning on the same CPU.
 
-- **The explanation panel is prose too.** Its sentences carry their own `ch`
-  cap, like the hero's. Without it they ran the full width of the widened column
-  — 137 characters a line at 1440px against the hero's 62 — which is the surest
-  way to lose the reader the panel exists for.
+- **The typeface says who is speaking.** Serif is verbatim: what you typed (it
+  leans), what Sema answered, what a stored note says (they stand upright). Sans
+  is the interface talking about those words. Monospace is kept for the engine's
+  own raw records. There are no bubbles, and a reply is set as large as its own
+  length allows: a bare number fills the page, a paragraph is a paragraph. It
+  arrives whole and is never typed out, because it was never sampled a token at
+  a time. Newsreader and Instrument Sans travel inside the binary
+  (`src/fonts.ts`, served from `/fonts/`), so the page is set the same offline
+  and on every machine; other scripts use the reader's own fonts, upright, never
+  with a faked slant.
 
-- **The turn is the unit of rhythm.** One `gap` on the conversation, declared
-  once, and an answer closes half of it to sit with the question above it: 8px
-  inside a turn, 16px between turns, 32px and a hairline where the retired
-  welcome ends and the conversation begins. The gaps used to be margins on the
-  messages, which in a flex column add instead of collapsing — "half inside, the
-  full gap between" shipped as 24 and 32, three-quarters rather than half. A
-  container's gap cannot drift like that.
+- **Two sides: paper is what was said, night is what happened inside.** The
+  explanation is dark in both themes. Every colour is a `light-dark()` pair, so
+  the panel changes sides with `color-scheme: dark` and nothing else. It opens
+  where there is room: beside the conversation from 1100px, in the flow under
+  its answer below that, and as a sheet from the bottom edge on a phone. A
+  window that crosses a boundary while it is open takes the panel with it, focus
+  included. One is open at a time, and Escape closes it.
+
+- **One accent, and it means one thing.** Vermilion marks what the engine did. A
+  failure is never drawn in it: an error is the page turned over, paper letters
+  on ink. The status mark in the header is a disc, a ring or a cross, so it does
+  not rest on hue either.
+
+- **The scale is in `rem`, so the interface belongs to the reader.** Type, space
+  and the 44px touch minimum are all expressed against the root font size, so a
+  reader who has raised their default gets a larger _interface_ rather than
+  larger text in boxes built for smaller text. Checked at a 20px root from 320
+  to 1440px wide, with the explanation open.
+
+- **One left edge and one right edge.** Header, welcome, explorer, conversation
+  and composer share one `.wrap`; the words of the conversation start one margin
+  in, and the seal stands in that margin. Prose keeps its own cap in `ch` or
+  `em`. Because the conversation scrolls and the two bands around it do not, a
+  classic scrollbar takes its width out of exactly one of the three; the
+  scroller reserves that gutter always, and the others reserve the same width
+  from a `--sbw` measured at startup, 0 where scrollbars overlay. The short
+  dimension counts as much as the wide one: **a phone in landscape is 740×360 —
+  wider than any phone breakpoint and shorter than any of them account for** —
+  so the sheet, the header, the hero and the composer key off height too.
 
 - **The keyboard is not the viewport.** `interactive-widget=resizes-content` is
   Android-only and `100dvh` tracks retracting browser chrome, not the on-screen
@@ -236,27 +245,27 @@ yourself — point `SEMA_DATA_DIR` at it and the bootstrap is bypassed entirely.
   must still read.** A relation that is only asserted in prose is a relation the
   design failed to show.
 
-  **1 · Where the answer came from.** The flow leads, because it is what was
-  asked. One box per real place in the graph, read back verbatim, joined by
-  drawn arrows. The first box is your own text with every piece the store
-  recognised painted onto it _in place_, at the real byte offsets the engine
-  reported, in three states: the stretch that **carried the answer**, wording it
-  merely **holds**, and wording it holds whose continuation **answers a
-  different question**. Reading and walking are one place, so they are drawn as
-  one box; printing the question twice, two hundred pixels apart, told the
-  reader they were two.
+  **Where the answer came from.** The flow leads, because it is what was asked.
+  One unbroken line runs from your words to the answer, with a point on it for
+  each real place in the graph, read back verbatim. The first is your own text
+  with every piece the store recognised painted onto it _in place_, at the real
+  byte offsets the engine reported, in three states: the stretch that **carried
+  the answer**, wording it merely **holds**, and wording it holds whose
+  continuation **answers a different question**. Reading and walking are one
+  place, so they are drawn as one; printing the question twice, two hundred
+  pixels apart, told the reader they were two.
 
   **Each mechanism gets its own silhouette**, because they are not the same
   thing happening:
 
   | the engine did                 | the picture does                                                                                                                                          |
   | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | followed a learnt connection   | box → arrow → box, the arrow carrying the move and its cost                                                                                               |
-  | derived through a second fact  | the same, one box per hop                                                                                                                                 |
+  | followed a learnt connection   | point → arrow → point, the arrow carrying the move and its cost                                                                                           |
+  | derived through a second fact  | the same, one point per hop                                                                                                                               |
   | completed a phrase it had seen | both strings on one left edge, the shared opening **solid** and the rest of the note **faded** — you see your text _being_ the start of that note         |
   | answered from agreement        | one drawn line per stored note, each starting at its own row and all meeting the single point the next arrow leaves from                                  |
   | voted by precedent             | the same funnel, over the stored notes most like your question that carry the answer — titled "_9 of 11_" when some carried another one and lost the vote |
-  | worked out a sum               | an `=` and a value, no arrow and no box — a shape that cannot be mistaken for a walk between two notes, because it is not one                             |
+  | worked out a sum               | an `=` and a value, and no line to follow — a shape that cannot be mistaken for a walk between two notes, because it is not one                           |
   | said nothing                   | no chain at all, and the near misses shown against your own words with the stretch they share **solid**                                                   |
 
   Blur the text out and those seven are still distinguishable. That is the
@@ -271,28 +280,29 @@ yourself — point `SEMA_DATA_DIR` at it and the bootstrap is bypassed entirely.
   was taught to follow — none of those notes took part, so it says only that the
   answer exists in memory, without the reassuring tick.
 
-  **2 · What it weighed.** One line: how many ways of answering it had, which
-  one it took, and what that cost. The engine's full cost ladder — read from its
-  own `decideGrounding` payload rather than scraped out of prose — is one click
+  **What it weighed.** One line: how many ways of answering it had, which one it
+  took, and what that cost. The engine's full cost ladder — read from its own
+  `decideGrounding` payload rather than scraped out of prose — is one click
   below, because it is the most technical content in the panel and it measured
   38–49% of the panel's height when it was an act of its own. Two different
   numbers live on that ladder and get two different marks: a route that actually
-  ran has a **cost**, drawn as a filled bar; a route that did not has a
-  **floor** — the cheapest it could ever have come out at — drawn as a tick on
-  an empty track. Plotting both as filled bars is how a panel ends up showing
-  the winning route with the longest bar directly under a heading saying the
-  cheapest wins. A cost, never a confidence — and when only one route reached an
-  answer at all, the panel says no contest was recorded, because an uncontested
-  win is not a wide one. A **close call** is flagged only when the runner-up
-  answered something _else_: one that reached the same answer by another route,
-  at almost the same cost, corroborates the answer rather than threatening it.
+  ran has a **cost**, drawn as a filled length; a route that did not has a
+  **floor** — the cheapest it could ever have come out at — drawn as a tick
+  across an empty line. Plotting both as filled bars is how a panel ends up
+  showing the winning route with the longest bar directly under a heading saying
+  the cheapest wins. A cost, never a confidence — and when only one route
+  reached an answer at all, the panel says no contest was recorded, because an
+  uncontested win is not a wide one. A **close call** is flagged only when the
+  runner-up answered something _else_: one that reached the same answer by
+  another route, at almost the same cost, corroborates the answer rather than
+  threatening it.
 
   **Below that, on demand:** what it recognised in your text (the counts, and a
   chip per piece that lights that exact range when you point at it — tap, on a
   phone, because a relation that only exists on hover does not exist where most
   people read); the approaches it ruled out; and **the complete trace** — every
   step, indented by the mechanism it ran inside, in the engine's own order, with
-  a dot for the kind of work and `←12` for the step whose output it consumed.
+  a mark for the kind of work and `←12` for the step whose output it consumed.
   Nothing is grouped away; a run of identical steps in the same place is shown
   once with its count, and the panel says when it is.
 
@@ -359,33 +369,17 @@ server what its state is instead of asserting one.
 the app opens, with the caret already in it, and a full-accent button that
 answers a click with nothing is a lie about what the app is waiting for.
 
-Motion respects `prefers-reduced-motion`: the panel entrance and the staged
-arrival of the acts is dropped entirely, along with the progress-bar sheen,
-while the spinners and typing dots stay — they are the only signal that work is
-in flight.
+Motion respects `prefers-reduced-motion`: every entrance is dropped, along with
+the disc's bloom and its answer to the pointer, while the marks that say work is
+in flight stay and breathe in place — they are the only signal of it.
 
 ### Accessibility
 
 Colours are not chosen by eye. Every text node in the running page — welcome,
-download card, chat, and a fully expanded explanation — is sampled against its
-composited background and checked at WCAG AA (4.5:1, or 3:1 for large text), in
-both themes. The sweep comes back clean; getting there moved `--ink-faint` in
-both themes, split `--accent-ink` / `--ok-ink` for text sitting on a tinted
-panel, and added `--on-accent`, because white on the dark theme's tan accent
-measured **2.34:1** on the primary Search and Send buttons. A state change is
-checked too: the explorer card's hover tint is darker than the card, so the
-labels on it step up a level rather than drop to 4.17:1.
-
-The palette has **three ink levels and room for two.** `--ink-soft` and
-`--ink-faint` were 2% apart — no perceptible step, which silently defeated every
-rule whose whole job is to recede. Holding 4.5:1 on both `--surface` and
-`--surface-2`, the furthest a third level can travel is about 1.15×, so it
-travels that far and no further: colour is not what separates these, and size,
-weight and uppercase are.
-
-Tints that carry text are opaque. A `color-mix(…, transparent)` chip composites
-against whatever happens to be behind it, so its real contrast depends on
-context rather than on the palette.
+conversation, and a fully expanded explanation, about 1,100 in all — is measured
+against its ground and checked at WCAG AA (4.5:1, or 3:1 for large text), in
+both themes. Vermilion therefore comes in two: `--accent` for marks,
+`--accent-ink`, a step deeper, for the few words set in it.
 
 What announces itself is what changed: each reply is its own live region, along
 with the download card and the explorer's result line. The log as a whole is not
@@ -398,24 +392,24 @@ explorer and one disclosure per answered turn straight to the question box.
 
 On a phone the explanation is a sheet over a scrim, so it says so: `role`
 `dialog`, `aria-modal`, and everything behind it — the conversation, the header,
-the composer — marked `inert` while it is open, released when it closes. A scrim
-that is modal only to the eye lets Tab walk out of the sheet into controls
-nobody can see. The boot card is no longer one live region either: what is
-announced is the phase, not the figure, the meter, the counters and the file
-list being rewritten several times a second for the length of a multi-gigabyte
-download.
+the composer — marked `inert` while it is open, released when it closes. The
+sheet itself hangs from the body, because inside the conversation it would
+inherit that same `inert` and nothing in it could be tapped. A scrim that is
+modal only to the eye lets Tab walk out of the sheet into controls nobody can
+see. The boot card is no longer one live region either: what is announced is the
+phase, not the figure, the meter, the counters and the file list being rewritten
+several times a second for the length of a multi-gigabyte download.
 
 **A finger is not a mouse, and that is a fact about the pointer, not about how
 wide the window is.** The 44px minimum is relaxed by `@media (pointer: fine)`
 rather than by a width, so it still holds on a tablet and on a phone in
 landscape — and it is relaxed on the **token**, not as an exception on one
 control, so every control relaxes together and the rule is true rather than
-merely stated. Affordances that would otherwise exist only on hover are restored
-under `@media (hover: none)`. For the same reason **Enter sends only where there
-is a key to hold with it** — a soft keyboard has no Shift+Enter, so on touch
-Enter opens a new line, the send button sends, and the line explaining the
-keyboard is hidden by the same pointer query that governs the behaviour, not by
-a width that disagrees with it.
+merely stated. No affordance exists only on hover. For the same reason **Enter
+sends only where there is a key to hold with it** — a soft keyboard has no
+Shift+Enter, so on touch Enter opens a new line, the send button sends, and the
+line explaining the keyboard is hidden by the same pointer query that governs
+the behaviour, not by a width that disagrees with it.
 
 **Nothing you have typed is ever discarded.** Tapping a note in the explorer
 asks Sema about it — unless the composer already holds a draft, in which case it
@@ -478,3 +472,7 @@ into later ones; "Start a new conversation" resets the context.
 `@hviana/sema` is released under the PolyForm Noncommercial License 1.0.0.
 Commercial use requires a separate paid licence — see the package's
 `COMMERCIAL-LICENSE.md`.
+
+The typefaces embedded in `src/fonts.ts`, Newsreader and Instrument Sans, are
+licensed under the SIL Open Font License 1.1; their copyright notices are at the
+head of that file.

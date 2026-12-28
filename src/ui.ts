@@ -6,1277 +6,723 @@ export const HTML = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Sema — a mind without weights</title>
-<!-- Inline, because the binary serves no files: without it every single
-     page load logs a 404 for /favicon.ico. A walk across three notes. -->
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Crect%20width%3D%2732%27%20height%3D%2732%27%20rx%3D%277%27%20fill%3D%27%239a5b2c%27%2F%3E%3Cpath%20d%3D%27M8%2022%2016%2011%2024%2018%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272.4%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3Ccircle%20cx%3D%278%27%20cy%3D%2722%27%20r%3D%273.1%27%20fill%3D%27%23fff%27%2F%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2711%27%20r%3D%273.1%27%20fill%3D%27%23fff%27%2F%3E%3Ccircle%20cx%3D%2724%27%20cy%3D%2718%27%20r%3D%273.1%27%20fill%3D%27%23fff%27%2F%3E%3C%2Fsvg%3E">
+<!-- Inline, so a page load never logs a 404 for /favicon.ico: a seal, cut
+     with a walk across four notes. -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2216%22%20fill%3D%22%23dc3216%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M8%2020.5%2014.5%209.5%2018%2022.5%2024.5%2013%22%20stroke-width%3D%221.5%22/%3E%3Cpath%20d%3D%22M8%2020.5h0M14.5%209.5h0M18%2022.5h0M24.5%2013h0%22%20stroke-width%3D%225%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/newsreader-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  /* ------------------------------------------------------------------ faces
+     Served by the binary itself (see fonts.ts), so the page looks the same on
+     every machine and offline. The Latin files are preloaded; the extended
+     ones are fetched only by a page that has such a letter on it. */
+  @font-face { font-family: "Newsreader"; font-style: normal; font-weight: 200 600; font-display: block;
+    src: url(/fonts/newsreader.woff2) format("woff2");
+    unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215; }
+  @font-face { font-family: "Newsreader"; font-style: italic; font-weight: 200 600; font-display: block;
+    src: url(/fonts/newsreader-italic.woff2) format("woff2");
+    unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215; }
+  @font-face { font-family: "Newsreader"; font-style: normal; font-weight: 200 600; font-display: swap;
+    src: url(/fonts/newsreader-ext.woff2) format("woff2");
+    unicode-range: U+100-130, U+134-148, U+14A-151, U+154-17E, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1C4-1CC, U+1E6-1E7, U+1EA-1EB, U+1FA-21B, U+22A-22D, U+230-233, U+237, U+259, U+1E80-1E85, U+1E9E, U+1EF2-1EF9; }
+  @font-face { font-family: "Newsreader"; font-style: italic; font-weight: 200 600; font-display: swap;
+    src: url(/fonts/newsreader-ext-italic.woff2) format("woff2");
+    unicode-range: U+100-130, U+134-148, U+14A-151, U+154-17E, U+18F, U+192, U+1A0-1A1, U+1AF-1B0, U+1C4-1CC, U+1E6-1E7, U+1EA-1EB, U+1FA-21B, U+22A-22D, U+230-233, U+237, U+259, U+1E80-1E85, U+1E9E, U+1EF2-1EF9; }
+  @font-face { font-family: "Instrument Sans"; font-style: normal; font-weight: 400 600; font-display: block;
+    src: url(/fonts/instrument-sans.woff2) format("woff2"); }
+
   :root {
     color-scheme: light dark;
-    /* Three voices, and each one means something.  The demo ships as one offline
-       binary, so these are system stacks chosen for ROLE, not decoration:
-       display (a title sounds like a title), ui (the interface talks), machine
-       (stored notes are DATA — they are quoted, never paraphrased). */
-    --font-display: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
-    --font-ui: ui-sans-serif, -apple-system, "Segoe UI", Inter, Roboto, sans-serif;
-    --font-machine: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    --bg: #fbfaf8;
-    --surface: #ffffff;
-    --surface-2: #f5f3ef;
-    --line: #e5e1d9;
-    --line-soft: #efece5;
-    --ink: #1c1a17;
-    --ink-soft: #6d675e;
-    /* The third ink is only as light as AA on --surface-2 allows, which is not
-       very: hold 4.5:1 on both surfaces and the furthest this can travel from
-       --ink-soft is about 1.15x. It used to sit 1.09x away, which is no step at
-       all — three levels declared and two shipped. The palette has no room for
-       a third READABLE level, so colour is not what separates these: size,
-       weight and uppercase do, and this token only has to stop fighting them. */
-    --ink-faint: #756e65;
-    --accent: #9a5b2c;
-    --on-accent: #ffffff;
-    --accent-soft: #f4e8dc;
-    --accent-ink: #925629;
-    /* What YOU said: a warm step of the paper, deep enough to read as a
-       message (the accent tint alone disappears into the background). */
-    --bubble-me: color-mix(in srgb, var(--accent) 20%, var(--surface));
-    --ok: #3f7d52;
-    --ok-ink: #376e48;
-    --ok-soft: #e8efea;
-    --warn: #b07d1f;
-    --warn-ink: #86590a;
-    --danger: #b3453a;
-    /* One cool hue, for the one place the palette has to carry a CATEGORY
-       rather than a meaning: the trace's five families of work. */
-    --cool: #4f7693;
-    --r: 0.875rem;
-    /* Elevation: one soft step for content, one deeper for whatever floats.
-       A card is MATERIAL — it sits on the paper by value and shadow, never by
-       an outline (an outline is a wireframe, not a surface). */
-    --elev-1: 0 1px 2px rgba(0, 0, 0, .03), 0 6px 16px rgba(0, 0, 0, .045);
-    --elev-2: 0 2px 6px rgba(0, 0, 0, .06), 0 18px 44px rgba(0, 0, 0, .12);
-    /* Motion: one duration per INTENT, not one per rule.  Each value is the one
-       the design already used for that intent (fast feedback, a chevron turn, a
-       pulse), so naming them changes no timing a reader can perceive — it just
-       stops .12/.15/.18/.2 and 1.3/1.4/1.5 from reading as four and three
-       separate decisions.  The pulse matches the one reduced-motion keeps. */
-    --t-fast: .15s;
-    --t-med: .2s;
-    --t-blink: 1.4s;
-    --ease: cubic-bezier(.4,0,.2,1);
-    /* Space: one scale, so gaps read as a rhythm instead of as accidents.
-       Mobile-first — the values are the phone's, and the wider screens step
-       them up in one place below rather than inventing local numbers.
-       In REM, with the type below, so that a reader who has set a larger
-       default font size gets a larger INTERFACE rather than larger text in
-       boxes built for smaller text. At the default 16px root every value
-       below is exactly the pixel number it replaces. */
-    --s1: 0.25rem;    /*  4px */
-    --s2: 0.5rem;     /*  8px */
-    --s3: 0.75rem;    /* 12px */
-    --s4: 1rem;       /* 16px */
-    --s5: 1.5rem;     /* 24px */
-    --s6: 2rem;       /* 32px */
-    /* Type: one size per job. */
-    --f-2xs: 0.625rem;    /* 10px — inside a badge, never on its own */
-    --f-xs: 0.6875rem;    /* 11px — eyebrows, metadata */
-    --f-sm: 0.78125rem;   /* 12.5px — labels, dense UI */
-    --f-md: 0.875rem;     /* 14px — secondary body */
-    --f-base: 0.96875rem; /* 15.5px — body and inputs */
-    --f-lg: 1.125rem;     /* 18px — a card's own title */
-    --f-hero: 1.5625rem;  /* 25px — the one headline (a serif wants the size) */
-    --f-display: 2.125rem;/* 34px — the one big number (download progress) */
-    /* Tracking: three values, each with a job. The uppercase labels in this
-       interface were carrying five different ones (.1, .12, .13, .14, .26),
-       which is not a system — it is five decisions nobody made on purpose. */
-    --track-label: .12em;   /* eyebrows and section labels */
-    --track-badge: .06em;   /* small badges inside a card */
-    --track-mark: .26em;    /* the wordmark, deliberately wider */
-    --lh-tight: 1.22;
-    --lh-snug: 1.4;
-    --lh-body: 1.55;
-    /* A finger is not a mouse: every tappable control clears this. */
-    /* The reading column, as a token. Every band of the app — header,
-       conversation, composer, foot, explorer — is this wide and no wider, so
-       the page has ONE left edge and ONE right edge at any given width.
-       Nothing breaks out of it; the wide screen steps the token up instead. */
-    --measure: 43.75rem;
-    /* The real width of a classic scrollbar, written in by the script below.
-       0 where scrollbars overlay the content. */
-    --sbw: 0px;
-    --tap: 2.75rem;  /* 44px — a finger. Relaxed for a mouse below. */
-    --r-xs: 0.375rem;  /*  6px — a chip */
-    --r-sm: 0.625rem;
-    --r-lg: 1.125rem;
-  }
-  /* A mouse is precise, so the minimum relaxes — for every control at once,
-     by moving the token, rather than as an exception on one of them. */
-  @media (pointer: fine) { :root { --tap: 2.25rem; } }
+    /* TWO VOICES, AND THE FACE SAYS WHICH ONE IS SPEAKING.
+       Serif is VERBATIM: what you typed, what Sema answered, what a stored
+       note says. Sans is the INTERFACE talking about those words. Mono is kept
+       for one thing only, the engine's own raw records. */
+    --word: "Newsreader", ui-serif, "Iowan Old Style", Palatino, Georgia, serif;
+    --ui: "Instrument Sans", ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --raw: ui-monospace, SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", monospace;
 
-  /* Wider screens get more air, not a different design. */
-  @media (min-width: 768px) {
-    :root {
-      --s5: 1.75rem;      /* 28px */
-      --s6: 2.5rem;       /* 40px */
-      --f-hero: 1.9375rem;/* 31px */
-    }
+    /* TWO SIDES. Paper is what was said; night is what happened inside. Every
+       colour is a pair, and an element picks its side with color-scheme alone,
+       which is how the explanation is night on a page that is paper. */
+    --bg: light-dark(#f4f4f2, #121214);
+    --raise: light-dark(#ffffff, #1b1b1e);
+    --line: light-dark(#d6d6d3, #333338);
+    --ink: light-dark(#131315, #f3f2ee);
+    --ink-soft: light-dark(#55565b, #b0b0b5);
+    --ink-faint: light-dark(#66676c, #93949a);
+    /* One colour, vermilion: the ink a seal is stamped with. It marks what the
+       engine did and nothing else, so a failure is never drawn in it. */
+    --accent: light-dark(#dc3216, #ff5a3a);
+    --accent-ink: light-dark(#c02a10, #ff7355);
+    --on-accent: light-dark(#ffffff, #121214);
+    /* The trace needs a CATEGORY as well as a meaning; these two exist only
+       there, and the shape of the mark says the same thing without them. */
+    --cool: light-dark(#3a57c4, #93aaff);
+    --warm: light-dark(#8f6410, #e6b858);
+
+    /* Space, one scale. Everything is in rem, so a reader who has set a larger
+       default font size gets a larger interface, not larger text in boxes
+       built for smaller text. */
+    --s1: .25rem; --s2: .5rem; --s3: .75rem; --s4: 1rem;
+    --s5: 1.5rem; --s6: 2.5rem; --s7: 4rem; --s8: 6.5rem;
+    --f-xs: .78125rem; --f-sm: .875rem; --f-md: .9375rem; --f-base: 1rem;
+    --lh: 1.5;
+    /* A finger is not a mouse: every control clears this. */
+    --tap: 2.75rem;
+    --gutter: clamp(1.125rem, 4.4vw, 4.5rem);
+    /* Where the words of the conversation begin: the seal stands to the left
+       of this line, in the margin, as a seal does. */
+    --margin: 0rem;
+    --head: 4rem;
+    --side: 0rem;       /* the width the open explanation takes, wide only */
+    --u: 1vw;           /* the unit display type grows with */
+    --sbw: 0px;         /* a classic scrollbar's real width, measured below */
+    --ease: cubic-bezier(.2, .7, .1, 1);
+    --fast: .16s;
   }
-  /* A laptop gets the same column, one step wider — enough for the example
-     cards to sit two-up INSIDE it. Prose keeps its own cap in ch, so the
-     column grows without the sentences growing with it. */
-  @media (min-width: 1040px) {
-    :root { --measure: 54rem; }
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #131210;
-      --surface: #1b1a16;
-      --surface-2: #232119;
-      --line: #3d392f;
-      --line-soft: #302c26;
-      --ink: #ece8e0;
-      --ink-soft: #a29a8f;
-      --ink-faint: #8e877d;
-      --accent: #dc9c62;
-      --on-accent: #131210;
-      --accent-soft: #2c2218;
-      --accent-ink: #dc9c62;
-      --bubble-me: color-mix(in srgb, var(--accent) 24%, var(--surface));
-      --ok: #74b587;
-      --ok-ink: #74b587;
-      --ok-soft: #1d2a22;
-      --warn: #d3aa52;
-      --warn-ink: #d3aa52;
-      --danger: #e0796c;
-      --cool: #7fa9c6;
-      --elev-1: 0 0 0 1px color-mix(in srgb, var(--ink) 9%, transparent),
-                0 1px 2px rgba(0, 0, 0, .35), 0 6px 16px rgba(0, 0, 0, .4);
-      --elev-2: 0 0 0 1px color-mix(in srgb, var(--ink) 13%, transparent),
-                0 2px 6px rgba(0, 0, 0, .4), 0 18px 44px rgba(0, 0, 0, .5);
-    }
-    /* On a dark surface the same trace needs more of the accent to be seen. */
-    .graph path.area { fill: color-mix(in srgb, var(--accent) 20%, transparent); }
-  }
+  @media (pointer: fine) { :root { --tap: 2.25rem; } }
+  @media (min-width: 760px) { :root { --margin: 8rem; } }
+  @media (max-height: 560px) { :root { --head: 3rem; } }
+
   * { box-sizing: border-box; }
-  /* Author display rules beat the UA's [hidden] rule, so the attribute silently
-     stops working the moment an element sets its own display — .figure, .stats
-     and .thread all do.  One definition, once, instead of one per element. */
   [hidden] { display: none !important; }
   html { height: 100%; }
   body {
     margin: 0; background: var(--bg); color: var(--ink);
-    font: 1rem/1.55 var(--font-ui);
-    -webkit-font-smoothing: antialiased;
+    font: 400 var(--f-base)/var(--lh) var(--ui);
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    /* Never a faked slant: a script with no italic of its own stands upright. */
+    font-synthesis: none;
     display: flex; flex-direction: column; overflow: hidden;
-    /* The dynamic viewport unit, so the column is the height actually
-       available rather than the height the page was loaded at — browser
-       chrome that retracts on scroll no longer leaves the composer cut off. */
-    height: 100%;
-    height: 100dvh;
-    height: var(--vvh, 100dvh);
+    /* The height really available: --vvh is written by the script, because on
+       iOS nothing else moves the composer above the keyboard. */
+    height: 100%; height: 100dvh; height: var(--vvh, 100dvh);
+    padding-right: var(--side);
   }
-  /* One reading measure for the whole demo: a line of prose or of stored text
-     stays comfortable on a wide screen instead of stretching to the viewport.
-     The gutter is the mobile one (16px) at every width — mobile first. */
+  ::selection { background: var(--accent); color: var(--on-accent); }
+  button { font: inherit; color: inherit; }
   .wrap {
-    width: min(var(--measure), 100%); margin: 0 auto;
-    padding-left: max(var(--s4), env(safe-area-inset-left));
-    padding-right: max(var(--s4), env(safe-area-inset-right));
+    width: 100%; max-width: 122rem; margin: 0 auto;
+    padding-left: max(var(--gutter), env(safe-area-inset-left));
+    padding-right: max(var(--gutter), env(safe-area-inset-right));
   }
-
-  /* ---------------- header ---------------- */
-  header {
-    border-bottom: 1px solid var(--line); background: var(--bg);
-    flex: none; z-index: 5;
-    /* The band that does not scroll reserves what the scroller below it
-       loses, so both centre inside the same box. See #scroll. */
-    padding-right: var(--sbw);
-  }
-  .bar { display: flex; align-items: center; gap: var(--s3); min-height: 3.5rem; }
-  .mark { font-weight: 600; letter-spacing: var(--track-mark); font-size: var(--f-sm); text-transform: uppercase; }
-  .mark span { color: var(--accent); }
-  /* The subtitle is a line of prose, so it takes the editorial voice — the one
-     place the header admits it is part of the same page as the hero. */
-  .tag {
-    font-family: var(--font-display); font-style: italic; font-size: var(--f-sm);
-    color: var(--ink-soft);
-    border-left: 1px solid var(--line); padding-left: var(--s3);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    /* The one element in the bar that may be sacrificed as it narrows. */
-    flex: 0 1 auto; min-width: 0;
-  }
-  .mark, .status, .icon-btn { flex: none; }
-  .spacer { margin-left: auto; }
-  .status {
-    display: inline-flex; align-items: center; gap: var(--s2);
-    font-size: var(--f-xs); color: var(--ink-soft); white-space: nowrap;
-  }
-  /* The state mark is a lamp, not a bullet: a soft halo says "this is live". */
-  .dot {
-    width: 0.4375rem; height: 0.4375rem; border-radius: 50%; flex: none;
-    background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent);
-  }
-  .dot.busy { box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 22%, transparent); }
-  .dot.bad { box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 22%, transparent); }
-  .dot.busy { background: var(--warn); animation: blink var(--t-blink) ease-in-out infinite; }
-  .dot.bad { background: var(--danger); }
-  @keyframes blink { 0%,100% { opacity: 1 } 50% { opacity: .3 } }
-  /* Mobile first: the reset is an icon and a full finger target, and it is a
-     GHOST — a header does not need a second box.  Where there is room for the
-     word, the word comes back. */
-  .icon-btn {
-    flex: none; min-width: var(--tap); min-height: var(--tap); display: none;
-    align-items: center; justify-content: center; gap: var(--s2); padding: 0 var(--s3);
-    border: 0; border-radius: var(--r-sm); background: none;
-    color: var(--ink-soft); cursor: pointer; transition: var(--t-fast); margin-left: var(--s2);
-    font: inherit; font-size: var(--f-sm);
-  }
-  .icon-btn .lab { display: none; white-space: nowrap; }
-  @media (min-width: 560px) { .icon-btn .lab { display: inline; } }
-  @media (pointer: fine) { .icon-btn { min-width: 0; } }
-  /* Its padding is a tap target, not a margin: pull it back out so the label
-     ends on the column's edge, like everything else on the page. */
-  .bar > .icon-btn:last-child { margin-right: calc(-1 * var(--s3)); }
-  .icon-btn:hover { color: var(--accent-ink); background: var(--surface-2); }
-  .icon-btn.on { display: inline-flex; }
-  @media (max-width: 560px) { .tag { display: none; } }
-
-  /* ---------------- boot ---------------- */
-  #boot { flex: 1; display: grid; align-content: safe center; padding: var(--s5) 0; overflow-y: auto; scrollbar-gutter: stable; }
-  .card {
-    width: 100%; background: var(--surface); border: 0;
-    border-radius: var(--r); box-shadow: var(--elev-1); padding: var(--s5) var(--s5) var(--s4);
-  }
-  .card h1 {
-    margin: 0 0 var(--s1); font-family: var(--font-display); font-size: var(--f-hero);
-    font-weight: 600; letter-spacing: -.01em; line-height: var(--lh-tight);
-  }
-  .card .sub { margin: 0; color: var(--ink-soft); font-size: var(--f-md); line-height: var(--lh-snug); }
-
-  /* The figure is an INSTRUMENT: the number and its unit on one line, and the
-     rate-over-time chart on its own full-width row underneath — never squeezed
-     into a third column where the unit has to wrap. */
-  .figure {
-    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end;
-    gap: var(--s2) var(--s3); margin: var(--s5) 0 var(--s3);
-  }
-  .pct {
-    grid-column: 1; font-family: var(--font-display);
-    font-size: var(--f-display); font-weight: 600; letter-spacing: -.02em; line-height: 1;
-    font-variant-numeric: tabular-nums;
-  }
-  /* The sign belongs to its number, not a space away from it. */
-  .pct small { font-size: var(--f-base); font-weight: 600; color: var(--ink-soft); margin-left: 0; }
-  .of { grid-column: 2; font-size: var(--f-sm); color: var(--ink-soft); padding-bottom: 4px; }
-  .graph {
-    grid-column: 1 / -1; width: 100%; height: 0; flex: none;
-    overflow: hidden; opacity: 0;
-    transition: opacity .4s, height var(--t-med) var(--ease);
-  }
-  .graph.on { height: 34px; opacity: 1; }
-  /* A ghost trace, not a filled block: the METER below carries the progress, so
-     the chart only has to say "the rate is alive". */
-  .graph path.area { fill: color-mix(in srgb, var(--accent) 10%, transparent); }
-  .graph path.line { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
-
-  .meter { height: 0.5rem; background: var(--surface-2); border-radius: 99px; overflow: hidden; position: relative; }
-  .meter > i {
-    display: block; height: 100%; width: 0%; border-radius: 99px; background: var(--accent);
-    transition: width .45s var(--ease);
-    /* positioned so the sheen below scopes to the FILL, not the whole track —
-       without this it paints the full width and reads as 100% complete */
-    position: relative; overflow: hidden;
-  }
-  /* a moving sheen, so a slow transfer still looks alive */
-  .meter.live > i::after {
-    content: ""; position: absolute; inset: 0; border-radius: 99px;
-    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--surface) 55%, transparent), transparent);
-    animation: sheen 1.6s linear infinite;
-  }
-  @keyframes sheen { from { transform: translateX(-100%) } to { transform: translateX(100%) } }
-  /* Indeterminate, drawn as a segment TRAVELLING the track. A full-width
-     fill is the mark for finished, whatever its opacity. */
-  .meter.idle > i { width: 32% !important; opacity: .5; animation: travel 1.5s var(--ease) infinite alternate; }
-  @keyframes travel { from { transform: translateX(0) } to { transform: translateX(212.5%) } }
-
-  .stats { display: flex; justify-content: space-between; gap: var(--s3); font-size: var(--f-sm); color: var(--ink-soft); margin-top: var(--s2); }
-  .stats b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
-
-  /* The file list is a LIST, not a stack of widgets: hairline between entries,
-     the state mark large enough to read at a glance, the name in the machine
-     voice and the numbers in tabular figures. */
-  /* The figure carries the air above the meter; with no figure yet, the meter
-     was 3px under the sentence and the empty file list left 60px of nothing. */
-  #figure[hidden] + .meter { margin-top: var(--s5); }
-  .files:empty { display: none; }
-  .files { margin-top: var(--s5); display: grid; }
-  .file { padding: var(--s3) 0; }
-  .file + .file { border-top: 1px solid var(--line-soft); }
-  .file .row {
-    display: flex; align-items: baseline; gap: var(--s2) var(--s3); flex-wrap: wrap;
-    margin-bottom: var(--s2); font-size: var(--f-sm); color: var(--ink-soft);
-  }
-  .file code {
-    font-family: var(--font-machine); color: var(--ink); font-size: var(--f-xs);
-    min-width: 0; overflow-wrap: anywhere;
-  }
-  .file .role { color: var(--ink-faint); }
-  @media (max-width: 560px) {
-    .file .role { flex: 1 0 100%; order: 1; margin-left: calc(0.9375rem + var(--s2)); }
-    .file .val { order: 0; }
-  }
-  .file .val { flex: none; margin-left: auto; font-variant-numeric: tabular-nums; }
-  .file .meter { height: 0.25rem; transition: opacity var(--t-med); }
-  .file.is-done .meter { display: none; }
-  .file .tick { color: var(--ok); font-weight: 600; }
-  /* A file waiting its turn is not a file at zero percent. */
-  .file.is-idle .meter { display: none; }
-  .file.is-idle code, .file.is-idle .val { color: var(--ink-faint); }
-  .state {
-    width: 0.9375rem; height: 0.9375rem; flex: none; border-radius: 50%; display: grid; place-items: center;
-    border: 1.5px solid var(--line);
-  }
-  /* Begun but not running: the ring carries the accent, so "820 MB of
-     2.2 GB, stopped" does not look identical to "not started". */
-  .state.part { border-color: var(--accent); }
-  .state.done { border-color: var(--ok); background: var(--ok); }
-  .state.done::after { content: ""; width: 4px; height: 7px; border: solid var(--surface); border-width: 0 1.6px 1.6px 0; transform: rotate(45deg) translate(-1px,-1px); }
-  .state.active { border-color: var(--accent); border-top-color: transparent; animation: spin .7s linear infinite; }
-  .why-note:not(:empty) {
-    margin: 0 0 var(--s2) calc(0.9375rem + var(--s2)); font-size: var(--f-xs);
-    color: var(--ink-faint); line-height: var(--lh-snug);
-  }
-
-  .hint { margin: var(--s5) 0 0; font-size: var(--f-xs); line-height: var(--lh-snug); color: var(--ink-faint); }
-  .err {
-    margin-top: var(--s4); padding: var(--s3) var(--s4); border-radius: var(--r-sm);
-    background: color-mix(in srgb, var(--danger) 10%, transparent);
-    border: 0; line-height: var(--lh-snug);
-  }
-  /* What went wrong, then what it means for you — two different jobs, and
-     they were set identically and ran together as one block. */
-  .err > :first-child { font-size: var(--f-md); font-weight: 600; color: var(--ink); }
-  .err > :last-child {
-    margin-top: var(--s1); font-size: var(--f-sm); color: var(--ink-soft);
-  }
-  .err > :only-child { margin-top: 0; font-size: var(--f-md); color: var(--ink); }
-  /* ---- the one filled button ---- */
-  .retry, #exgo {
-    min-height: var(--tap); background: var(--accent); color: var(--on-accent);
-    border: 0; border-radius: var(--r-sm); cursor: pointer;
-    font: inherit; font-size: var(--f-md); font-weight: 600; padding: 0 var(--s4);
-  }
-  .retry:disabled, #exgo:disabled { opacity: .45; cursor: not-allowed; }
-  .retry { margin-top: var(--s3); }
-
-  /* ---------------- chat ---------------- */
-  #app { flex: 1; display: none; flex-direction: column; min-height: 0; }
-  #app.on { display: flex; }
-  /* The conversation scrolls and the header and composer do not, so a classic
-     scrollbar takes its width out of ONE of the three and the centred column
-     inside it lands half a scrollbar left of the other two.
-     A stable gutter makes that reservation unconditional, and the two bands
-     that do not scroll reserve the same width on the same side — so all three
-     centre inside the same box at EVERY width. Reserving on both edges was the
-     first attempt and was worse: above the measure it agreed, below it the
-     scroller's column lost 15px on each side while the header kept hugging
-     the viewport.
-     --sbw is measured once at startup; where scrollbars overlay — every phone
-     — it is 0 and none of this reserves anything. */
-  #scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
-  /* One gap, declared once, on the container: the TURN is the unit of
-     rhythm. Margins on the messages themselves added up here (a flex column
-     does not collapse them), so "half inside, full between" shipped as 24
-     and 32 — three-quarters, not half. A gap cannot drift like that. */
-  #log { display: flex; flex-direction: column; gap: var(--s4); padding: 0 0 var(--s5); }
-
-  /* welcome state — scrolls away once the conversation starts */
-  .welcome { padding: var(--s6) 0 var(--s2); }
-  /* What is left once the conversation has started: the instrument alone,
-     quieter, and no longer claiming the top of the page. */
-  .welcome.retired {
-    padding: var(--s3) 0 var(--s5);
-    margin-bottom: var(--s4);
-    border-bottom: 1px solid var(--line-soft);
-  }
-  .welcome.retired .explorer { margin-top: 0; }
-  .welcome h2 {
-    margin: 0 0 var(--s3); font-family: var(--font-display); font-size: var(--f-hero);
-    font-weight: 600; letter-spacing: -.005em; line-height: var(--lh-tight);
-  }
-  /* One measure for every line of prose on this screen. */
-  .welcome > p, .caveat { max-width: 62ch; }
-  .welcome > p {
-    margin: 0 0 var(--s5); color: var(--ink); font-size: var(--f-base);
-    line-height: var(--lh-body);
-  }
-  /* The corpus caveat is an ASIDE: it is not a card.  No box, no fill — just a
-     quieter size and the one warning-coloured mark, so the only filled surfaces
-     on this screen are the cards the reader is meant to look at. */
-  .caveat {
-    display: flex; gap: var(--s2); align-items: flex-start;
-    font-size: var(--f-sm); line-height: var(--lh-snug); color: var(--ink-soft);
-    background: none; border: 0; border-radius: 0; padding: 0;
-  }
-  .caveat b { color: var(--ink); font-weight: 600; }
-  .caveat svg { flex: none; margin-top: 1px; color: var(--warn); width: 15px; height: 15px; }
-  /* A section eyebrow, drawn the editorial way: the label, then a hairline that
-     ties it to the width of what it introduces. */
-  /* ---- the one eyebrow ---- */
-  .try, .who, .pair .lbl {
-    font-size: var(--f-xs); font-weight: 600; letter-spacing: var(--track-label);
-    text-transform: uppercase; color: var(--ink-faint);
-  }
-  .try {
-    display: flex; align-items: center; gap: var(--s3); margin: var(--s6) 0 var(--s3);
-  }
-  .try::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-  /* The wider column carries a step more type — declared HERE, after the base
-     rules, because a media query adds no specificity and would otherwise lose. */
-  @media (min-width: 768px) {
-    .welcome > p { font-size: var(--f-base); }
-    .caveat, .explorer > .caption { font-size: var(--f-md); }
-  }
-
-  /* ---------------- training-data explorer ---------------- */
-  .explorer { margin-top: var(--s6); }
-  .explorer > .try { margin: 0 0 var(--s2); }
-  /* .caption is the micro-species for a figure inside the panel. This one
-     carries the mental model of the whole explorer for a first-time reader, so
-     it is set as the prose it is, and steps up with the other prose at 768. */
-  .explorer > .caption {
-    margin: 0 0 var(--s4); max-width: 62ch;
-    font-size: var(--f-sm); color: var(--ink-soft);
-  }
-  /* The wide screen is handled by --measure, for the whole page at once.
-     Here the list simply uses that width two-up: the explorer sits in the
-     same column as the sentence that introduces it, never astride it. */
-  @media (min-width: 1040px) {
-    .ex-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  .ex-field {
-    display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center;
-    background: var(--surface); border: 0; border-radius: var(--r);
-    box-shadow: var(--elev-1);
-    padding: var(--s1) var(--s1) var(--s1) var(--s4); transition: var(--t-fast);
-  }
-  .ex-field:focus-within {
-    box-shadow: var(--elev-1), 0 0 0 2px color-mix(in srgb, var(--accent) 32%, transparent);
-  }
-  .ex-field svg { color: var(--ink-faint); flex: none; }
-  #exq {
-    /* The basis is the width the placeholder actually needs; below it the
-       button wraps rather than squeezing the field. At 15rem it wrapped on a
-       390px phone and cost 48px of height — the one place where the row below
-       is the thing the caption just told the reader to pick from. */
-    flex: 1 1 11rem; min-width: 0; min-height: var(--tap); border: 0; background: none;
-    color: var(--ink); font: inherit; font-size: var(--f-base); outline: none; padding: 0;
-  }
-  /* When the field takes the whole row and the button wraps under it, the
-     button keeps the trailing edge it has at every other width. */
-  #exgo { flex: 0 0 auto; margin-left: auto; }
-  #exq::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
-  .ex-meta {
-    margin: var(--s2) 0 0; font-size: var(--f-xs); color: var(--ink-soft);
-    min-height: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2);
-  }
-  /* Its own line before its own words are broken: at 320px the count wrapped
-     to two lines and squeezed "4 ms" into "4" / "ms". */
-  .ex-meta .dim { color: var(--ink-faint); white-space: nowrap; }
-  .ex-meta.bad { color: var(--danger); font-weight: 600; }
-  .spin {
-    width: 0.6875rem; height: 0.6875rem; flex: none; border-radius: 50%;
-    border: 1.6px solid var(--line); border-top-color: var(--accent);
-    animation: spin .7s linear infinite;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .ex-list { margin-top: var(--s4); display: grid; gap: var(--s2); }
-  .pair {
-    position: relative; background: var(--surface); border: 0; border-radius: var(--r);
-    box-shadow: var(--elev-1);
-    padding: var(--s3) calc(var(--s4) + 15px + var(--s3)) var(--s3) var(--s4);
-    font-size: var(--f-md); line-height: var(--lh-snug);
-    cursor: pointer; transition: var(--t-fast); text-align: left;
-    font-family: inherit; color: var(--ink); width: 100%;
-    /* A column, not a block: the grid stretches both cards to the taller
-       one, and a <button> would centre its contents in that extra height —
-       which is what put the two cards' labels out of line with each other. */
-    display: flex; flex-direction: column; align-items: stretch;
-  }
-  .pair:hover, .pair:active { background: var(--accent-soft); }
-  /* The hover tint is darker than the card, so the quiet text on it has to
-     step up a level or it drops to 4.17:1 — the one place in the app where a
-     state change was taking a label below AA. */
-  .pair:hover .lbl, .pair:active .lbl,
-  .pair:hover .sc, .pair:active .sc { color: var(--ink-soft); }
-  /* The whole card is the control, so the affordance is one mark at its edge
-     rather than a footer row repeating "Ask this" once per result. */
-  .pair .go {
-    position: absolute; right: var(--s4); top: 50%; transform: translateY(-50%);
-    display: inline-flex; color: var(--ink-faint); transition: var(--t-fast);
-  }
-  .pair:hover .go, .pair:focus-visible .go {
-    color: var(--accent); transform: translateY(-50%) translateX(3px);
-  }
-  @media (hover: none) { .pair .go { color: var(--accent); } }
-  /* Mobile first: the label sits ABOVE its text, so the text keeps the full
-     width instead of wrapping into a narrow second column.  From 560px up there
-     is room for the two columns this card was originally drawn for. */
-  .pair .side { display: block; }
-  .pair .lbl { display: block; margin-bottom: var(--s1); }
-  /* A card is a PREVIEW of one trained note, not the note itself: two lines on a
-     phone (three where the column is wider) keep the list scannable and the
-     heights even.  The full text is one tap away — the card asks the question. */
-  .pair .val {
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-    overflow: hidden; min-width: 0; overflow-wrap: anywhere;
-    font-family: var(--font-machine); font-size: var(--f-sm);
-    /* A line of text has a comfortable length even inside a wide card. */
-    max-width: 74ch;
-  }
-  @media (min-width: 768px) { .pair .val { -webkit-line-clamp: 3; } }
-  .pair .side.learnt .val { color: var(--accent-ink); font-weight: 600; }
-  /* The grid stretches both cards to the taller one. Without this the slack
-     all pooled under the shorter card's last line, so the hairline and the
-     second label sat 17px higher than their neighbours' across one row — a
-     ruled line that does not line up. The first block absorbs it instead. */
-  .pair > .side:first-child { flex: 1 1 auto; }
-  .pair .rule { display: block; height: 1px; background: var(--line-soft); margin: var(--s2) 0; }
-  /* Shown only for a search hit, where it says WHY this one matched. */
-  .pair .sc {
-    display: block; font-size: var(--f-xs); color: var(--ink-faint); margin-top: var(--s2);
-  }
-  @media (min-width: 560px) {
-    .pair .side { display: flex; gap: var(--s3); align-items: baseline; }
-    .pair .lbl { flex: none; width: 6.6em; min-width: 72px; margin-bottom: 0; }
-    .pair .sc { margin-left: calc(6.6em + var(--s3)); }
-  }
-  /* A search that finds nothing is still a screen the reader lands on: it gets
-     the same shape as a card, an icon that says which memory came up empty, and
-     one line of what to do next — never a bare sentence floating in space. */
-  /* An empty state is a TYPOGRAPHIC moment, not an illustration: a small
-     centred block with the title in the display voice, no icon to apologise
-     with. */
-  .ex-empty {
-    display: block; text-align: center; padding: var(--s5) var(--s4);
-    color: var(--ink-soft);
-  }
-  .ex-empty-title {
-    margin: 0 0 var(--s2); font-family: var(--font-display); font-size: var(--f-lg);
-    font-weight: 600; color: var(--ink); line-height: var(--lh-tight);
-  }
-  .ex-empty-msg { margin: 0 auto; max-width: 46ch; font-size: var(--f-sm); line-height: var(--lh-body); }
-  /* ---- the one text button ------------------------------------------------
-     A control that wants no surface of its own: it lives in the flow, clears
-     the touch minimum through its own height, and says it is a control by
-     colour and by the underline it takes on hover. */
-  .linkbtn {
-    display: inline-flex; align-items: center; min-height: var(--tap);
-    background: none; border: 0; padding: 0; cursor: pointer;
-    font: inherit; font-size: var(--f-sm); font-weight: 600; color: var(--accent-ink);
-    text-align: left; transition: var(--t-fast);
-  }
-  .linkbtn:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .linkbtn:disabled { opacity: .45; cursor: not-allowed; text-decoration: none; }
-  /* The remedy for a failure belongs to the failure, not to the brand. */
-  .linkbtn.on-error { color: var(--danger); }
-  /* An auditable layer nobody has asked for yet is not an action. */
-  .linkbtn.quiet { min-height: 2.125rem; font-weight: 400; color: var(--ink-soft); }
-  .linkbtn.quiet:hover { color: var(--accent-ink); }
-  .ex-more { margin-top: var(--s5); }
-
-  .msg { display: flex; flex-direction: column; }
-  .msg.me { align-items: flex-end; }
-  /* A reply belongs to the question above it: half the gap inside a turn,
-     the full gap between turns, so the eye groups them without a rule or a
-     box. Half of the container's gap, by subtraction from it — and only for
-     an answer that actually follows a question. */
-  .msg.me + .msg.ai { margin-top: calc(var(--s2) - var(--s4)); }
-  /* Shrink-wrap to the text: a stretched bubble around three loading dots
-     reads as a broken empty box. */
-  .bubble {
-    align-self: flex-start; max-width: min(90%, 68ch); padding: var(--s3) var(--s4);
-    border-radius: var(--r); white-space: pre-wrap; overflow-wrap: anywhere;
-    font-size: var(--f-base);
-  }
-  /* An answer is often a bare code; its digits should line up with themselves. */
-  .ai .bubble { font-variant-numeric: tabular-nums; }
-  /* Both sides of the conversation are material too: what Sema says sits on a
-     raised surface, what you said sits on a warm tint of the paper. */
-  .me .bubble {
-    align-self: flex-end; background: var(--bubble-me); color: var(--ink);
-    border: 0; border-bottom-right-radius: 6px;
-  }
-  .ai .bubble {
-    background: var(--surface); border: 0; box-shadow: var(--elev-1);
-    border-bottom-left-radius: 6px;
-  }
-  /* Silence and failure are still MESSAGES: quiet tint, no dashed outline. */
-  .ai .bubble.silent {
-    background: var(--surface-2); box-shadow: none; border: 0; color: var(--ink-soft);
-  }
-  .ai .bubble.err-bubble {
-    background: color-mix(in srgb, var(--danger) 9%, var(--surface));
-    border: 0; color: var(--danger);
-  }
-  /* Its own line, its own target, and the failure's colour rather than the
-     brand's — but not the same colour as the sentence above it. */
-  .err-line { margin: 0; color: var(--ink); }
-  .again {
-    display: flex; margin-top: var(--s2); padding: var(--s2) 0 0;
-    text-decoration: underline; text-underline-offset: 3px;
-  }
-  /* It names the bubble BELOW it, so it sits closer to that than to the turn
-     above: it was 12px under the question and 9px above its own answer. */
-  .who { line-height: 1; margin-bottom: 6px; }
-  /* Kept for assistive tech, which has no alignment or colour to go on. */
-  .msg.me .who {
+  .sr {
     position: absolute; width: 1px; height: 1px; overflow: hidden;
     clip-path: inset(50%); white-space: nowrap;
   }
-  .dots { display: flex; gap: var(--s1); padding: var(--s1) 2px; }
-  .dots i { width: 0.375rem; height: 0.375rem; border-radius: 50%; background: var(--ink-faint); animation: bob 1.2s infinite; }
-  .dots i:nth-child(2) { animation-delay: .15s } .dots i:nth-child(3) { animation-delay: .3s }
-  @keyframes bob { 0%,60%,100% { opacity: .25; transform: translateY(0) } 30% { opacity: 1; transform: translateY(-3px) } }
 
-  /* The explanation is the demo's point, so its button is a material pill —
-     the last outlined box in the conversation is gone. */
+  /* ---------------- header ---------------- */
+  /* It floats over the page, so the disc is never cut off by a band. Once the
+     page has moved under it, it brings its own ground, fading out below. */
+  header { position: absolute; left: 0; right: var(--side); top: 0; z-index: 5; padding-right: var(--sbw); pointer-events: none; }
+  header button { pointer-events: auto; }
+  header::before {
+    content: ""; position: absolute; z-index: -1; inset: 0 var(--sbw) -1.25rem 0; opacity: 0; transition: opacity .3s;
+    background: linear-gradient(var(--bg) 72%, transparent);
+  }
+  header.over::before { opacity: 1; }
+  .bar { display: flex; align-items: center; gap: var(--s4); min-height: var(--head); }
+  .mark {
+    display: inline-flex; align-items: center; gap: .55rem; flex: none;
+    font-family: var(--word); font-size: 1.5rem; font-weight: 420;
+    letter-spacing: -.02em; line-height: 1;
+  }
+  .mark svg { width: 1.5rem; height: 1.5rem; display: block; }
+  .mark circle.d { fill: var(--accent); }
+  .mark path { stroke: var(--on-accent); fill: none; stroke-linecap: round; }
+  .tag {
+    font-family: var(--word); font-style: italic; font-size: 1.0625rem; color: var(--ink-soft);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    flex: 0 1 auto; min-width: 0;
+  }
+  .spacer { margin-left: auto; }
+  .status {
+    display: inline-flex; align-items: center; gap: var(--s2); flex: none;
+    font-size: var(--f-sm); color: var(--ink-soft); white-space: nowrap;
+  }
+  /* Filled is ready, a breathing ring is work in flight, a cross is a fault:
+     three shapes, so none of them depends on being told apart by hue. */
+  .dot { width: .5rem; height: .5rem; border-radius: 50%; flex: none; background: var(--ink); }
+  .dot.busy { background: none; box-shadow: inset 0 0 0 1.5px var(--accent); animation: blink 1.4s ease-in-out infinite; }
+  .dot.bad {
+    border-radius: 0;
+    background: linear-gradient(45deg, transparent 40%, var(--ink) 40% 60%, transparent 60%),
+      linear-gradient(-45deg, transparent 40%, var(--ink) 40% 60%, transparent 60%);
+  }
+  @keyframes blink { 0%, 100% { opacity: 1 } 50% { opacity: .25 } }
+  .icon-btn {
+    display: none; flex: none; align-items: center; justify-content: center; gap: var(--s2);
+    min-width: var(--tap); min-height: var(--tap); padding: 0 var(--s3);
+    margin-right: calc(-1 * var(--s3));
+    border: 0; border-radius: 99px; background: none; cursor: pointer;
+    font-size: var(--f-sm); font-weight: 500; transition: background var(--fast), color var(--fast);
+  }
+  .icon-btn.on { display: inline-flex; }
+  .icon-btn .lab { display: none; white-space: nowrap; }
+  @media (min-width: 560px) { .icon-btn .lab { display: inline; } }
+  @media (max-width: 700px) { .tag { display: none; } }
+
+  /* ---------------- buttons: a line of text, or a pill ---------------- */
+  .linkbtn {
+    display: inline-flex; align-items: center; min-height: var(--tap);
+    background: none; border: 0; padding: 0; cursor: pointer; text-align: left;
+    font-size: var(--f-sm); font-weight: 500; color: inherit;
+    text-decoration: underline; text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    text-underline-offset: .3em; transition: color var(--fast), text-decoration-color var(--fast);
+  }
+  .linkbtn:disabled { opacity: .45; cursor: not-allowed; }
+  .retry, #exgo {
+    min-height: var(--tap); padding: 0 1.15rem; cursor: pointer; flex: none;
+    border: 1px solid var(--ink); border-radius: 99px; background: none; color: var(--ink);
+    font-size: var(--f-sm); font-weight: 500; transition: background var(--fast), color var(--fast);
+  }
+  .retry { background: var(--ink); color: var(--bg); margin-top: var(--s4); }
+  .retry:disabled, #exgo:disabled { opacity: .45; cursor: not-allowed; }
+  @media (hover: hover) {
+    .icon-btn:hover { background: var(--ink); color: var(--bg); }
+    .linkbtn:not(:disabled):hover { color: var(--accent-ink); text-decoration-color: currentColor; }
+    #exgo:not(:disabled):hover { background: var(--ink); color: var(--bg); }
+  }
+
+  /* ---------------- boot ----------------
+     The memory arriving, drawn as the memory: the same disc of points the
+     welcome opens on, filling outward from its first note. */
+  #boot { flex: 1; min-height: 0; display: grid; align-content: safe center; overflow: hidden auto; padding: calc(var(--head) + var(--s4)) 0 var(--s6); }
+  .card { display: grid; gap: var(--s6); align-items: center; }
+  #boot-field { width: min(70vw, 34vh); aspect-ratio: 1; justify-self: end; }
+  .card h1 {
+    margin: 0; font-family: var(--word); font-weight: 320; font-size: clamp(2.125rem, 1.4rem + 2.6vw, 3.75rem);
+    letter-spacing: -.03em; line-height: 1; text-wrap: balance;
+  }
+  .card .sub { margin: var(--s3) 0 0; color: var(--ink-soft); }
+  .figure { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: var(--s2) var(--s4); margin-top: var(--s6); }
+  .pct {
+    font-family: var(--word); font-weight: 220; font-size: clamp(5rem, 2rem + 11vw, 11rem);
+    letter-spacing: -.06em; line-height: .8; font-variant-numeric: lining-nums tabular-nums;
+  }
+  .pct small { font-size: .36em; letter-spacing: 0; margin-left: .1em; color: var(--ink-soft); }
+  .of { font-size: var(--f-sm); color: var(--ink-soft); }
+  .graph { grid-column: 1 / -1; width: 100%; height: 0; overflow: hidden; opacity: 0; transition: opacity .4s, height .2s; }
+  .graph.on { height: 2.5rem; opacity: 1; }
+  .graph path.area { fill: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .graph path.line { fill: none; stroke: var(--accent); stroke-width: 1.4; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .meter { height: 1px; background: var(--line); position: relative; margin-top: var(--s4); }
+  .meter > i { display: block; position: relative; top: -1px; height: 3px; width: 0; background: var(--accent); transition: width .45s var(--ease); overflow: hidden; }
+  .meter.live > i::after {
+    content: ""; position: absolute; inset: 0; animation: sheen 1.6s linear infinite;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--bg) 65%, transparent), transparent);
+  }
+  @keyframes sheen { from { transform: translateX(-100%) } to { transform: translateX(100%) } }
+  /* Indeterminate is a segment TRAVELLING the line; a full one means done. */
+  .meter.idle { overflow: hidden; height: 3px; background: linear-gradient(var(--line), var(--line)) 0 1px / 100% 1px no-repeat; }
+  .meter.idle > i { top: 0; width: 24% !important; animation: travel 1.6s ease-in-out infinite alternate; }
+  @keyframes travel { from { transform: translateX(0) } to { transform: translateX(317%) } }
+  .stats { display: flex; justify-content: space-between; gap: var(--s3); font-size: var(--f-sm); color: var(--ink-soft); margin-top: var(--s2); min-height: 1.3em; }
+  .stats b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .files:empty { display: none; }
+  .files { margin-top: var(--s4); border-bottom: 1px solid var(--line); }
+  .file { padding: var(--s3) 0; border-top: 1px solid var(--line); }
+  .file .row { display: flex; align-items: baseline; gap: var(--s1) var(--s3); flex-wrap: wrap; font-size: var(--f-sm); color: var(--ink-soft); }
+  .file code { font-family: var(--ui); font-weight: 500; color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
+  .file .val { flex: none; margin-left: auto; font-variant-numeric: tabular-nums; }
+  .file .val.tick { color: var(--ink); font-weight: 500; }
+  /* A file's progress runs along the rule under it. */
+  .file .meter { margin: var(--s3) 0 calc(-1 * var(--s3) - 1px); background: none; z-index: 1; }
+  .file.is-done .meter, .file.is-idle .meter { display: none; }
+  .file.is-idle code { color: var(--ink-soft); }
+  @media (max-width: 560px) {
+    .file .role { flex: 1 0 100%; order: 1; margin-left: calc(.625rem + var(--s3)); }
+  }
+  /* Not begun is a ring, begun is half of one, here is the whole disc. */
+  .state { width: .625rem; height: .625rem; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink-faint); }
+  .state.part { box-shadow: none; border: 1.5px solid var(--accent); background: linear-gradient(90deg, var(--accent) 50%, transparent 50%); }
+  .state.done { box-shadow: none; background: var(--ink); }
+  .state.active { box-shadow: none; border: 1.5px solid var(--accent); border-top-color: transparent; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg) } }
+  .why-note:not(:empty) { margin: var(--s1) 0 0 calc(.625rem + var(--s3)); font-size: var(--f-sm); color: var(--ink-soft); }
+  .hint { margin: var(--s5) 0 0; font-size: var(--f-sm); color: var(--ink-soft); max-width: 56ch; }
+  /* A failure is the page turned over: ink ground, paper letters. */
+  .err { margin-top: var(--s5); padding: var(--s4) var(--s5); background: var(--ink); color: var(--bg); }
+  .err > :first-child { font-weight: 600; overflow-wrap: anywhere; }
+  .err > :last-child:not(:first-child) { margin-top: var(--s1); font-size: var(--f-sm); opacity: .82; }
+  @media (min-width: 900px) and (min-height: 561px) {
+    .card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(2rem, 7vw, 8rem); }
+    #boot-field { width: 100%; max-width: 76vh; grid-column: 2; }
+    .boot-main { grid-column: 1; grid-row: 1; }
+  }
+  @media (max-width: 899px) { .boot-main { margin-top: calc(-1 * var(--s6) - 9vh); } }
+  @media (max-height: 560px) { #boot-field { display: none; } .boot-main { margin-top: 0; } .pct { font-size: 4.5rem; } }
+
+  /* ---------------- the page ---------------- */
+  #app { flex: 1; display: none; flex-direction: column; min-height: 0; }
+  #app.on { display: flex; }
+  /* The conversation scrolls and the two bands around it do not, so a classic
+     scrollbar takes its width out of ONE of the three. The gutter is reserved
+     always, and the other two reserve the same (--sbw). */
+  #scroll { flex: 1; overflow: hidden auto; overscroll-behavior: contain; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: var(--line) transparent; padding-top: var(--head); scroll-padding-top: calc(var(--head) + 1.5rem); }
+  #log { padding-bottom: var(--s7); }
+
+  /* ---------------- welcome ---------------- */
+  .hero { position: relative; padding: clamp(1.5rem, 7vh, 5.5rem) 0 var(--s6); }
+  .field-disc {
+    position: absolute; z-index: 0; aspect-ratio: 1;
+    width: clamp(24rem, 58vw, 84rem); right: clamp(-13rem, -9vw, -4rem); top: 50%;
+    transform: translateY(-60%);
+    color: var(--ink); border: 0 solid var(--accent); touch-action: pan-y;
+  }
+  .hero > :not(canvas) { position: relative; z-index: 1; pointer-events: none; }
+  /* The title does what it says: the word is set in the lightest weight the
+     face has. */
+  .hero h2 {
+    margin: 0 0 0 -.045em; font-family: var(--word); font-weight: 400;
+    font-size: clamp(3.75rem, 1.1rem + 11.2vw, 17rem); letter-spacing: -.055em; line-height: .84;
+  }
+  .hero h2 i { font-weight: 200; letter-spacing: -.045em; padding-right: .06em; }
+  .pitch { display: grid; gap: var(--s4); margin-top: clamp(2rem, 6vh, 4rem); max-width: 34rem; }
+  .pitch p { margin: 0; font-size: 1.125rem; line-height: 1.5; text-wrap: pretty; }
+  .caveat { color: var(--ink-soft); font-size: var(--f-md); }
+  .caveat b { color: var(--ink); font-weight: 600; }
+  .field-note { margin: var(--s4) 0 0; font-size: var(--f-sm); color: var(--ink-soft); min-height: 1.5em; }
+  .field-note::before {
+    content: ""; display: inline-block; width: .5rem; height: .5rem; border-radius: 50%;
+    background: var(--accent); margin-right: .5rem;
+  }
+  .field-note:empty::before { content: none; }
+  @media (min-width: 1000px) {
+    .pitch { grid-template-columns: minmax(0, 26rem) minmax(0, 21rem); gap: 2.25rem; max-width: none; }
+  }
+  @media (max-width: 759px) {
+    .field-disc { width: 122vw; right: -60vw; top: 0; transform: translateY(-37%); }
+    .hero { padding-top: 24vh; padding-bottom: var(--s6); }
+    .hero h2 { font-size: clamp(3.5rem, 21vw, 8rem); }
+  }
+  @media (max-height: 560px) {
+    .hero { padding-top: var(--s4); padding-bottom: var(--s5); }
+    .hero h2 { font-size: 4rem; }
+    .field-disc { width: 24rem; right: -6rem; top: 40%; transform: translateY(-50%); }
+  }
+
+  /* ---------------- the training data: an index, not a wall of cards ------- */
+  .explorer { border-top: 1px solid var(--ink); padding-top: var(--s5); display: grid; gap: var(--s5) var(--s7); align-items: start; }
+  .welcome.retired .explorer { border-top: 0; padding-top: var(--s4); }
+  .explorer h3 { margin: 0; font-family: var(--word); font-weight: 360; font-size: clamp(1.75rem, 1.3rem + 1.3vw, 2.5rem); letter-spacing: -.03em; line-height: 1.04; }
+  .ex-side .caption { margin: var(--s3) 0 var(--s5); max-width: 44ch; font-size: var(--f-md); color: var(--ink-soft); }
+  @media (min-width: 1000px) {
+    body:not(.split) .explorer { grid-template-columns: minmax(15rem, 21rem) minmax(0, 1fr); }
+  }
+  .ex-field { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); border-bottom: 1px solid var(--ink); padding: 0 0 var(--s2); transition: box-shadow var(--fast); }
+  .ex-field:focus-within { box-shadow: 0 1px 0 var(--accent), 0 2px 0 var(--accent); border-color: var(--accent); }
+  .ex-field svg { flex: none; color: var(--ink-soft); }
+  #exq {
+    flex: 1 1 10rem; min-width: 0; min-height: var(--tap); border: 0; background: none; color: var(--ink);
+    font: 400 1.125rem/1.3 var(--word); outline: none; padding: 0; caret-color: var(--accent); border-radius: 0;
+  }
+  #exq::placeholder, #q::placeholder { color: var(--ink-faint); font-style: italic; opacity: 1; }
+  #exq::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+  .ex-meta { margin: var(--s3) 0 0; font-size: var(--f-sm); color: var(--ink-soft); min-height: 1.5em; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s3); }
+  .ex-meta .dim { color: var(--ink-faint); white-space: nowrap; }
+  .ex-meta.bad { color: var(--ink); font-weight: 600; }
+  .spin { width: .6875rem; height: .6875rem; flex: none; border-radius: 50%; border: 1.5px solid var(--line); border-top-color: var(--accent); animation: spin .7s linear infinite; }
+  .ex-heads { display: none; }
+  /* One note is one line of the index: what it was given, and what it learnt
+     comes after. The whole line is the control. */
+  .pair {
+    position: relative; display: grid; gap: .15rem; width: 100%; padding: var(--s4) 2.5rem var(--s4) 0;
+    border: 0; border-bottom: 1px solid var(--line); background: none; cursor: pointer; text-align: left;
+    font-family: var(--word); font-size: 1.1875rem; line-height: 1.28;
+  }
+  .pair .val { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-width: 0; overflow-wrap: anywhere; }
+  .pair .given .val { font-style: italic; color: var(--ink-soft); }
+  .pair .go { position: absolute; right: 0; top: 50%; margin-top: -.5rem; display: inline-flex; color: var(--accent); transition: transform .3s var(--ease); }
+  .pair .sc { font: 400 var(--f-xs)/1.5 var(--ui); color: var(--ink-faint); }
+  @media (min-width: 760px) {
+    .ex-heads, .pair { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: var(--s6); }
+    .ex-heads { display: grid; padding: 0 2.5rem var(--s2) 0; border-bottom: 1px solid var(--line); font-size: var(--f-sm); color: var(--ink-faint); }
+    .pair .sc { grid-column: 2; }
+  }
+  /* Pointed at, the line fills with ink from the left. */
+  .pair::before {
+    content: ""; position: absolute; inset: -1px calc(-1 * var(--s4)); background: var(--ink); z-index: -1;
+    transform: scaleX(0); transform-origin: left; transition: transform .38s var(--ease);
+  }
+  .pair { z-index: 0; transition: color .2s; }
+  .pair .val, .pair .sc { transition: color .2s; }
+  .pair:active::before { transform: none; }
+  .pair:active, .pair:active .val, .pair:active .sc { color: var(--bg); }
+  @media (hover: hover) {
+    .pair:hover::before { transform: none; }
+    .pair:hover, .pair:hover .val, .pair:hover .sc { color: var(--bg); }
+    .pair:hover .go { transform: translateX(.35rem); }
+  }
+  .ex-more { margin-top: var(--s4); }
+  .ex-empty { padding: var(--s5) 0; }
+  .ex-empty-title { margin: 0 0 var(--s2); font-family: var(--word); font-weight: 360; font-size: 2rem; letter-spacing: -.03em; line-height: 1.1; }
+  .ex-empty-msg { margin: 0; max-width: 52ch; color: var(--ink-soft); }
+
+  /* ---------------- the conversation ----------------
+     No bubbles. The two speakers are told apart by the hand they are set in:
+     yours leans, Sema's stands upright and as large as its length allows. */
+  .msg { position: relative; padding-left: var(--margin); }
+  .msg.me { margin-top: var(--s7); padding-top: var(--s7); }
+  .msg.me::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--line); }
+  .bubble { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--word); }
+  .me .bubble { font-style: italic; font-size: clamp(1.25rem, 1.1rem + .6vw, 1.625rem); line-height: 1.3; color: var(--ink-soft); max-width: 40em; }
+  .ai .bubble {
+    margin-top: var(--s4); font-variant-numeric: lining-nums tabular-nums; font-weight: 380;
+    font-size: 1.1875rem; line-height: 1.5; max-width: 42em;
+  }
+  .ai .bubble.m { font-size: clamp(1.4375rem, .9rem + 1.5 * var(--u), 2.125rem); line-height: 1.26; letter-spacing: -.015em; max-width: 30em; font-weight: 360; }
+  .ai .bubble.l { font-size: clamp(2.25rem, .9rem + 3.9 * var(--u), 4.75rem); line-height: 1.02; letter-spacing: -.04em; max-width: 15em; font-weight: 340; text-wrap: balance; }
+  .ai .bubble.xl { margin: .16em 0 0 -.03em; font-size: clamp(4rem, 1rem + 9 * var(--u), 10rem); line-height: .9; letter-spacing: -.055em; font-weight: 280; }
+  /* Scripts that stack marks above and below the line need the room. */
+  .ai .bubble.tall { line-height: 1.45; letter-spacing: 0; }
+  .ai .bubble.silent { font-style: italic; color: var(--ink-soft); }
+  .msg .bubble.bubble:dir(rtl) { max-width: none; }
+  /* The answer arrives whole. It is never typed out, because it was never
+     sampled a token at a time. */
+  .ai .bubble.said { animation: said .7s var(--ease); }
+  @keyframes said { from { opacity: 0; transform: translateY(.18em) } }
+  .ai .bubble.err-bubble {
+    font: 400 var(--f-base)/1.5 var(--ui); letter-spacing: 0; color: var(--bg); background: var(--ink);
+    padding: var(--s4) var(--s5); max-width: 38rem;
+  }
+  .err-line { margin: 0; }
+  .again { margin-top: var(--s1); }
+  @media (hover: hover) { .linkbtn.on-error:not(:disabled):hover { color: inherit; } }
+
+  /* ---- the seal ----
+     Sema is Greek for a sign. Every answer is signed with one, drawn from the
+     steps the engine really took: a point for each, set by the golden angle in
+     the order they ran, a line to every earlier step it used. The same steps
+     always draw the same seal. An answer is stamped; a silence leaves the
+     outline and no ink. */
+  .seal { display: block; overflow: visible; }
+  .seal path { fill: none; stroke-linecap: round; }
+  .seal .disc { fill: var(--accent); }
+  .seal .chords, .seal .tk { stroke: var(--on-accent); }
+  .seal.blank .disc { fill: none; stroke: var(--accent); stroke-width: 1.6; }
+  .seal.blank .chords, .seal.blank .tk { stroke: var(--accent); }
   .why {
-    align-self: flex-start; margin-top: var(--s1); display: inline-flex; align-items: center;
-    gap: var(--s2); min-height: var(--tap); padding: 0 var(--s3);
-    background: none; border: 0; box-shadow: none; color: var(--accent-ink);
-    font: inherit; font-size: var(--f-md); font-weight: 600; border-radius: 99px;
-    cursor: pointer; transition: var(--t-fast);
+    display: inline-flex; align-items: center; gap: var(--s3); min-height: var(--tap);
+    margin-top: var(--s4); padding: 0; background: none; border: 0; cursor: pointer;
+    font-size: var(--f-md); font-weight: 500; border-radius: 99px;
   }
-  .why:hover { color: var(--accent-ink); background: var(--surface-2); }
-  .why[aria-expanded="true"] {
-    color: var(--accent-ink); background: var(--surface); box-shadow: var(--elev-1);
+  .why .lab {
+    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .32em;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); transition: text-decoration-color var(--fast);
   }
-  .why .chev { transition: transform var(--t-med); }
-  .why[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  .why .arrow { color: var(--accent); transition: transform .35s var(--ease); }
+  .why .seal { width: 3.75rem; height: 3.75rem; flex: none; transition: transform .7s var(--ease); animation: stamp .5s var(--ease); }
+  @keyframes stamp { from { opacity: 0; transform: scale(1.5) rotate(-14deg) } }
+  @media (hover: hover) {
+    .why:hover .lab { text-decoration-color: currentColor; }
+    .why:hover .arrow { transform: translateX(.3rem); }
+    .why:hover .seal { transform: rotate(27.5deg); }
+  }
+  .why[aria-expanded="true"] .arrow { transform: rotate(180deg); }
+  @media (min-width: 760px) {
+    .why .seal { position: absolute; left: 0; top: .2rem; width: 5.75rem; height: 5.75rem; }
+  }
+  /* While it works, the ring a seal will be stamped in fills with steps. */
+  .working { position: relative; width: 3.75rem; height: 3.75rem; margin-top: var(--s4); }
+  .working i { position: absolute; inset: 0; border-radius: 50%; animation: spin 2.4s steps(24) infinite;
+    background: conic-gradient(from 0deg, transparent 10%, var(--accent));
+    -webkit-mask: repeating-conic-gradient(#000 0 3deg, transparent 3deg 15deg), radial-gradient(closest-side, transparent 72%, #000 73%);
+    -webkit-mask-composite: source-in; mask-composite: intersect; }
+  @media (min-width: 760px) { .working { position: absolute; left: 0; top: .2rem; width: 5.75rem; height: 5.75rem; margin: 0; } .msg.busy { min-height: 6.5rem; } }
 
-  /* ---------------- explanation ---------------- */
+  /* ---------------- the inside ----------------
+     The explanation is the other side of the page. It is night whatever the
+     theme, because the scheme is the panel's own. */
   .explain {
-    margin-top: var(--s3); width: 100%; background: var(--surface); border: 0;
-    border-radius: var(--r); box-shadow: var(--elev-2); overflow: hidden;
-    animation: rise .25s var(--ease);
+    color-scheme: dark; --bg: #0b0b0d; --line: #2d2d33; --raise: #18181b;
+    background: var(--bg); color: var(--ink); position: relative; overflow: hidden;
+    padding: clamp(1.5rem, 4vw, 3.25rem) clamp(1.25rem, 4vw, 3.5rem) var(--s6);
+    font-size: var(--f-md);
   }
-  @keyframes rise { from { opacity: 0; transform: translateY(-4px) } }
-  /* No band, no step: the panel is ONE surface.  The title carries the same
-     hairline the section eyebrows use, so the eye reads a hierarchy that is
-     drawn rather than shaded. */
-  .ex-top { padding: var(--s4) var(--s4) var(--s2); }
+  .explain.inline-panel { margin: var(--s5) 0 0 calc(-1 * var(--margin)); animation: open .6s var(--ease); }
+  @keyframes open { from { clip-path: inset(0 0 100% 0) } to { clip-path: inset(0) } }
+  .sheet-bar { display: none; }
+  .scrim { position: fixed; inset: 0; z-index: 20; background: rgba(8, 8, 10, .55); animation: fade .25s; }
+  @keyframes fade { from { opacity: 0 } }
+  /* Wide: the page folds open. What was said stays on the left, readable and
+     live, while what happened inside is read beside it. */
+  .explain.side {
+    position: fixed; z-index: 10; top: 0; right: 0; bottom: 0; width: var(--side);
+    overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #3a3a40 transparent;
+    animation: unfold .7s var(--ease);
+  }
+  @keyframes unfold { from { clip-path: inset(0 0 0 100%) } to { clip-path: inset(0) } }
+  @media (min-width: 1100px) and (min-height: 561px) {
+    body.split { --side: clamp(32rem, 46vw, 54rem); --u: .56vw; --margin: 7rem; --gutter: clamp(1.5rem, 2.4vw, 3rem); }
+    body.split .tag { display: none; }
+  }
+  /* A phone: the same side of the page, risen from the bottom edge. */
+  .explain.sheet {
+    position: fixed; z-index: 21; left: 0; right: 0; bottom: 0; max-height: 92vh; max-height: 92dvh;
+    overflow: hidden auto; overscroll-behavior: contain;
+    padding-bottom: calc(var(--s6) + env(safe-area-inset-bottom, 0px));
+    animation: rise .5s var(--ease);
+  }
+  @keyframes rise { from { transform: translateY(100%) } }
+  .side .sheet-bar, .sheet .sheet-bar { display: block; position: sticky; top: 0; height: 0; z-index: 3; }
+  .sheet-close {
+    position: absolute; right: -.75rem; top: -.75rem; width: 2.75rem; height: 2.75rem; display: grid; place-items: center;
+    border: 0; border-radius: 50%; background: var(--ink); color: var(--bg); cursor: pointer; transition: transform .4s var(--ease);
+  }
+  .side .sheet-close { right: -1.5rem; top: -1.75rem; }
+  .side .sheet-bar { top: 3.25rem; } .sheet .sheet-bar { top: 1.5rem; }
+  @media (hover: hover) { .sheet-close:hover { transform: rotate(90deg); } }
+
+  /* The seal again, opened up: every step told apart, every line legible. */
+  .sign { position: absolute; z-index: 0; right: -5.5rem; top: -7.5rem; width: clamp(19rem, 74%, 33rem); pointer-events: none; }
+  .sign svg { width: 100%; height: auto; }
+  .seal.big .chords { stroke: var(--accent); opacity: .55; }
+  .seal.big .read { stroke: var(--ink-faint); } .seal.big .recall { stroke: var(--cool); }
+  .seal.big .walk { stroke: var(--accent); } .seal.big .weigh { stroke: var(--warm); } .seal.big .speak { stroke: var(--ink); }
+  /* Every line sets out from its own step at once and arrives where it used. */
+  .seal.big .chords { stroke-dasharray: 180; animation: trace 1.8s .15s var(--ease) backwards; }
+  @keyframes trace { from { stroke-dashoffset: 180 } }
+  .ex-top { position: relative; z-index: 1; padding-top: clamp(9.5rem, 18vw, 17.5rem); }
   .ex-top h3 {
-    margin: 0 0 var(--s1); display: flex; align-items: center; gap: var(--s3);
-    font-family: var(--font-display); font-size: var(--f-lg); font-weight: 600; letter-spacing: -.005em;
+    margin: 0; font-family: var(--word); font-weight: 300; font-size: clamp(2.5rem, 1.6rem + 2.7vw, 4.25rem);
+    letter-spacing: -.045em; line-height: .94; max-width: 9em; text-wrap: balance;
+    text-shadow: 0 0 .12em var(--bg), 0 0 .12em var(--bg), 0 0 .12em var(--bg);
   }
-  .ex-top h3::after { content: ""; flex: 1; height: 1px; background: var(--line-soft); }
-  .ex-top p { margin: 0; font-size: var(--f-md); color: var(--ink-soft); line-height: var(--lh-body); }
-  .tags { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
-  .tagx {
-    font-size: var(--f-xs); font-weight: 600; padding: 3px var(--s3); border-radius: 99px; border: 0;
-    background: var(--surface-2); color: var(--ink-soft);
-  }
-  /* The tint eats the amber it is made of: 2.82:1 in light. Text on it gets
-     its own ink, as --ok/--ok-ink already does. */
-  .techbtn { margin-top: var(--s2); }
-  /* The auditable layer: present in the DOM always, shown on request.  Written
-     as a :not() so no later component rule can out-specify it and leak the
-     engine's raw notes into the plain reading. */
-  .explain:not(.tech) .enote,
-  .explain:not(.tech) .rej-raw,
-  .explain:not(.tech) .nid,
-  .explain:not(.tech) .ns,
-  /* A bare "cost 1" beside a plain sentence is engine vocabulary, and the only
-     thing explaining it was a tooltip, which does not exist on touch. It is an
-     auditable number, so it belongs with the other auditable numbers — one
-     switch away, never lost. */
-  .explain:not(.tech) .cost,
-  .explain:not(.tech) .io { display: none; }
-  /* It is a block note under a row by default, but inside the tag strip it is
-     a chip among chips and must sit on their line. */
-  .tags .enote { margin-top: 0; }
-  .enote {
-    margin-top: var(--s2); font-family: var(--font-machine); font-size: var(--f-xs);
-    color: var(--ink-faint); line-height: 1.45; overflow-wrap: anywhere;
-  }
+  .ex-top h3:focus { outline: none; }
+  .ex-top > p { margin: var(--s5) 0 0; font-size: 1.125rem; max-width: 52ch; text-wrap: pretty; }
+  .ex-top > .sign-note { margin: var(--s4) 0 0; font-size: var(--f-sm); color: var(--ink-soft); max-width: 52ch; }
+  .tags { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s4); margin-top: var(--s2); font-size: var(--f-sm); color: var(--ink-soft); }
+  .tagx + .tagx::before { content: "·"; margin-right: var(--s4); }
+  .explain:not(.tech) .enote, .explain:not(.tech) .rej-raw, .explain:not(.tech) .nid,
+  .explain:not(.tech) .ns, .explain:not(.tech) .cost, .explain:not(.tech) .io { display: none; }
+  .enote, .rej-raw { margin-top: var(--s2); font-family: var(--raw); font-size: var(--f-xs); color: var(--ink-faint); line-height: 1.5; overflow-wrap: anywhere; }
+  .tags .enote { margin: 0; font-family: inherit; font-size: inherit; color: inherit; }
+  .explain .lede, .explain .tally, .explain .caption, .explain .note-under, .explain .rules p, .explain .inner > p { max-width: 62ch; }
 
-  /* The panel is prose too. Without this its sentences ran the full width of
-     the widened column — 137 characters a line at 1440, against the 62ch the
-     hero beside it keeps — which is the surest way to make a reader who is not
-     technical give up on a paragraph. */
-  .explain .lede, .explain .ex-top p, .explain .tally, .explain .caption,
-  .explain .note-under, .explain .rules p, .explain details.more .inner > p {
-    max-width: 66ch;
-  }
-
-  /* ---- the explanation, drawn as the structure it describes ---------------
-     Four acts hanging off ONE rail, so the panel reads as a single sequence
-     rather than four boxes that happen to be stacked. The rail is not
-     decoration: it is the claim that these things happened in this order. */
-  .acts { padding: var(--s2) 0 0; }
-  /* The acts arrive as a sequence, each settling after the one it follows from,
-     so the panel reads as cause and effect rather than as four regions that
-     happened to be stacked. */
-  .act { animation: settle .34s cubic-bezier(.2,.7,.3,1) backwards; }
-  .act:nth-child(2) { animation-delay: .09s }
-  .act:nth-child(3) { animation-delay: .18s }
-  .act:nth-child(4) { animation-delay: .27s }
-  @keyframes settle { from { opacity: 0; transform: translateY(7px) } }
-  /* Decorative motion is dropped wholesale; the spinners and the typing dots
-     are the only signal that work is in flight, so they stay — the dots lose
-     their travel and pulse in place instead. */
-  @media (prefers-reduced-motion: reduce) {
-    .act, .explain, .scrim, .meter.live > i::after { animation: none; }
-    .dots i { animation: blink var(--t-blink) ease-in-out infinite; }
-    * { scroll-behavior: auto !important; }
-  }
-  .act { position: relative; padding: 0 var(--s4) var(--s5) 52px; }
-  /* The rail runs from under one act's number straight to the next one's, with
-     no break at the boundary — a spine that stops at every joint is not a
-     spine. On the last act it runs most of the way down and stops, so the
-     sequence closes instead of pointing at nothing. */
-  .act::before {
-    content: ""; position: absolute; left: 29px; top: 28px; bottom: 0;
-    width: 1px; background: var(--line);
-  }
-  .act:last-child::before { bottom: var(--s5); }
-  .act > .no {
-    position: absolute; left: var(--s4); top: 0; width: 26px; height: 26px;
-    border-radius: 50%; display: grid; place-items: center;
-    background: var(--surface-2); color: var(--accent-ink);
-    font-family: var(--font-display); font-size: var(--f-sm); font-weight: 600;
-  }
-  .act > h4 { margin: 3px 0 2px; font-size: var(--f-md); font-weight: 600; }
-  .act > .lede {
-    margin: 0 0 var(--s3); font-size: var(--f-sm); color: var(--ink-soft);
-    line-height: var(--lh-snug);
-  }
-  .act > .note-under {
-    margin: var(--s2) 0 0; font-size: var(--f-sm); color: var(--ink-soft);
-    line-height: var(--lh-snug);
-  }
-  @media (max-width: 560px), (max-height: 560px) {
-    .act { padding-left: 42px; padding-right: var(--s3); }
-    .act::before { left: 23px; }
-    .act > .no { left: 10px; }
-  }
-
-  /* ---- the asked text, with what it recognised painted onto it ---------- */
-  .pane {
-    background: var(--surface-2); border-radius: var(--r-sm);
-    padding: var(--s3) var(--s4); font-family: var(--font-machine);
-    font-size: var(--f-sm); line-height: 1.95; overflow-wrap: anywhere;
-    max-height: 210px; overflow-y: auto;
-  }
-  /* Three readings, told apart by WEIGHT and underline as well as by colour —
-     a reader who cannot separate the hues still sees three states. */
-  /* The text is cut at EVERY boundary the engine reported, so a run of one
-     reading is many adjacent <mark>s and they have to look like one stretch.
-     Two things would break that, and both are avoided here:
-       · a border-radius notches a gap at every cut;
-       · text-decoration: underline is simply NOT DRAWN over a <mark> holding
-         only a space, so the rule breaks at every word boundary.
-     The fill is a background-COLOR and the rule is a box-shadow (or, for the
-     dashed one, a background-IMAGE), both of which paint the inline box whole —
-     whitespace included. Three readings, told apart by weight and by the style
-     of the rule as well as by colour, so they survive without the hues. */
-  .pane mark { background: none; color: inherit; border-radius: 0; }
-  .pane mark.carried {
-    background-color: var(--accent-soft); color: var(--accent-ink);
-    font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent);
-  }
-  .pane mark.known {
-    background-color: color-mix(in srgb, var(--ink) 7%, transparent);
-    box-shadow: inset 0 -1px 0 var(--ink-faint);
-  }
-  .pane mark.aside {
-    color: var(--ink-faint);
-    background-image: linear-gradient(90deg, currentColor 55%, transparent 55%);
-    background-size: 5px 1px; background-repeat: repeat-x; background-position: 0 100%;
-  }
-  .pane mark.flash { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .key {
-    display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); margin-top: var(--s2);
-    font-size: var(--f-xs); color: var(--ink-faint);
-  }
-  .key span { display: inline-flex; align-items: center; gap: 5px; }
-  /* Each swatch is the pane's own treatment at swatch size — fill and rule
-     both — so the legend teaches the marks that are actually on the page. */
-  .key b {
-    width: 17px; height: 11px; flex: none; border-radius: 2px;
-    outline: 1px solid var(--line); outline-offset: -1px;
-  }
-  .key b.carried {
-    background-color: var(--accent-soft); box-shadow: inset 0 -2px 0 var(--accent);
-  }
-  .key b.known {
-    background-color: color-mix(in srgb, var(--ink) 7%, transparent);
-    box-shadow: inset 0 -1px 0 var(--ink-faint);
-  }
-  .key b.aside {
-    color: var(--ink-faint);
-    background-image: linear-gradient(90deg, currentColor 55%, transparent 55%);
-    background-size: 5px 1px; background-repeat: repeat-x; background-position: 0 100%;
-  }
-  .tally {
-    margin: var(--s3) 0 0; font-size: var(--f-sm); color: var(--ink-soft);
-    line-height: var(--lh-snug);
-  }
-  .caption {
-    margin: var(--s3) 0 0; font-size: var(--f-xs); color: var(--ink-faint);
-    line-height: var(--lh-snug);
-  }
+  .act { padding-top: var(--s7); }
+  .act > h4 { margin: 0; font-family: var(--word); font-weight: 340; font-size: clamp(1.625rem, 1.3rem + .9vw, 2.125rem); letter-spacing: -.03em; line-height: 1.08; }
+  .act > .lede { margin: var(--s2) 0 0; color: var(--ink-soft); }
+  .note-under, .tally { margin: var(--s3) 0 0; color: var(--ink-soft); }
   .tally b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
-  .pieces { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: var(--s3); }
-  .piece {
-    font-family: var(--font-machine); font-size: var(--f-xs); border: 0;
-    padding: 3px var(--s2); border-radius: var(--r-xs); background: var(--surface-2);
-    color: var(--ink-soft); cursor: pointer; max-width: 100%;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    transition: box-shadow var(--t-fast);
-  }
-  .piece.more { cursor: default; }
-  @media (hover: none) { .piece { padding: 9px var(--s3); } }
-  /* Pinned: the control stays lit while the words it names stay lit. */
-  .piece[aria-pressed="true"], .anchor[aria-pressed="true"] {
-    box-shadow: inset 0 0 0 2px var(--accent);
-  }
-  .anchor { transition: box-shadow var(--t-fast); }
-  .piece.carried { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
-  .piece.aside { background: none; color: var(--ink-faint); box-shadow: inset 0 0 0 1px var(--line); }
+  .caption { margin: var(--s2) 0 0; font-size: var(--f-sm); color: var(--ink-faint); }
 
-  /* ---- the chain, one box per place it stood ----------------------------- */
-  .fnode { border-radius: var(--r-sm); padding: var(--s3) var(--s4); background: var(--surface-2); }
-  /* Your own words are not a stored object, so they are not drawn as a card. */
-  .fnode.asked { background: none; padding: 0; }
-  .fnode.answer { background: var(--accent-soft); }
-  .fnode.agreement {
-    margin-left: 11px; background: var(--surface-2);
-    box-shadow: inset 2px 0 0 var(--accent);
-    border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  /* THE WALK. One line, and it is the only line in the panel that is drawn in
+     vermilion: it runs from your words to the answer without a break, and each
+     place it stood is a point on it. */
+  .walk { --x: .5625rem; --in: 2.75rem; margin-top: var(--s5); }
+  .walk > * { position: relative; padding-left: var(--in); }
+  .walk > *::before { content: ""; position: absolute; left: var(--x); top: 0; bottom: 0; width: 1px; background: var(--accent); }
+  .walk > :first-child::before { top: .75rem; }
+  .walk > :last-child::before { bottom: auto; height: .75rem; }
+  .fnode { padding-bottom: var(--s4); }
+  .fhead { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: var(--s1) var(--s3); min-height: 1.5rem; font-size: var(--f-sm); color: var(--ink-soft); }
+  .fhead::before {
+    content: ""; position: absolute; left: calc(var(--x) - var(--in) - .34375rem + .5px); top: .40625rem; width: .6875rem; height: .6875rem;
+    border-radius: 50%; background: var(--ink);
   }
-  .fhead {
-    display: flex; align-items: center; flex-wrap: wrap; gap: var(--s1) var(--s2);
-    margin-bottom: var(--s1); font-size: var(--f-xs); font-weight: 600;
-    letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-faint);
+  .asked .fhead::before { background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .agreement .fhead::before { background: var(--accent); }
+  .answer .fhead::before { width: 1.125rem; height: 1.125rem; left: calc(var(--x) - var(--in) - .5625rem + .5px); top: .1875rem; background: var(--accent); }
+  .ftext, .pane { font-family: var(--word); font-size: 1.375rem; line-height: 1.32; letter-spacing: -.01em; overflow-wrap: anywhere; font-variant-numeric: lining-nums; }
+  .pane { max-height: 15rem; overflow-y: auto; font-style: italic; margin-top: var(--s2); }
+  .answer .ftext { font-size: clamp(1.625rem, 1.3rem + 1.1vw, 2.375rem); line-height: 1.08; letter-spacing: -.03em; font-weight: 360; margin-top: var(--s1); }
+  .nid { font-family: var(--raw); font-size: var(--f-xs); color: var(--ink-faint); }
+  .exact { color: var(--ink); font-weight: 500; }
+  .exact::before { content: "= "; color: var(--accent-ink); }
+  .anchor, .piece {
+    min-height: 1.75rem; border: 1px solid var(--line); background: none; color: var(--ink); cursor: pointer; border-radius: 99px;
+    padding: .1rem .7rem; font-size: var(--f-xs); transition: border-color var(--fast), background var(--fast), color var(--fast);
   }
-  .fhead > span:first-child { white-space: nowrap; min-width: 0; overflow-wrap: anywhere; }
-  @media (max-width: 560px) { .fhead > span:first-child { white-space: normal; flex: 1 1 100%; } }
-  .fnode.answer .fhead { color: var(--accent-ink); }
-  .ftext { font-size: var(--f-md); line-height: var(--lh-body); overflow-wrap: anywhere; }
-  /* A stored note is DATA: quoted in the machine voice, never paraphrased. */
-  .fnode.note .ftext, .fnode.answer .ftext, .fnode.agreement .ftext {
-    font-family: var(--font-machine); font-size: var(--f-sm);
-  }
-  .nid {
-    margin-left: auto; flex: none; font-family: var(--font-machine);
-    font-size: var(--f-xs); font-weight: 500; letter-spacing: 0;
-    text-transform: none; color: var(--ink-faint);
-  }
-  .fnode.answer .nid { color: var(--accent-ink); }
-  /* The tie back to the question: point at this and the words light up. */
-  .anchor {
-    flex: none; border: 0; background: var(--accent-soft); color: var(--accent-ink);
-    border-radius: 99px; padding: 2px var(--s2); cursor: pointer;
-    font: inherit; font-size: var(--f-2xs); font-weight: 600; letter-spacing: var(--track-badge);
-    text-transform: uppercase;
-  }
-  .exact {
-    flex: none; font-size: var(--f-2xs); font-weight: 600; letter-spacing: var(--track-badge);
-    text-transform: uppercase; color: var(--ok-ink); background: var(--ok-soft);
-    border-radius: 99px; padding: 2px var(--s2);
-  }
-  /* The connector carries the move: the arrow is drawn, not typed, so it reads
-     as one continuous line from the box above to the box below. */
-  .flink {
-    display: grid; grid-template-columns: 24px minmax(0, 1fr);
-    column-gap: var(--s2); padding: var(--s2) 0;
-  }
-  /* The arrow keeps the first column for the WHOLE connector, however many
-     lines it carries; everything else is placed in the second explicitly. Left
-     to auto-placement a third line (the engine's own note, when the auditable
-     layer is on) drops into the 24px arrow column and renders one letter per
-     line. */
-  .flink .glyph { grid-column: 1; grid-row: 1 / -1; color: var(--accent); }
-  .flink > :not(.glyph) { grid-column: 2; min-width: 0; }
-  .flink .move {
-    display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2);
-    font-size: var(--f-sm); font-weight: 600; padding-top: 1px;
-  }
-  .flink .lead {
-    font-size: var(--f-sm); color: var(--ink-soft); line-height: var(--lh-snug);
-    margin-top: 2px;
-  }
-  .cost {
-    font-family: var(--font-machine); font-size: var(--f-xs); font-weight: 500;
-    color: var(--ink-soft); background: var(--surface-2); border-radius: 99px;
-    padding: 1px 7px;
-  }
-  /* THE CONVERGENCE.  Lines spread across the top of the group and meet one
-     point at the bottom — the mark for "these many became this one". The next
-     arrow leaves from that point, so the funnel and the arrow read as one
-     continuous movement rather than as a list beside a separate arrow. */
-  /* THE OVERLAP.  One left edge, one type size, the shared opening solid and
-     the rest of the note faded: "your text is the start of this note" becomes
-     something you see instead of something the caption claims. */
-  /* THE COMPUTATION.  An equals sign and a value, with no arrow and no box —
-     a silhouette that cannot be confused with a walk between two stored notes,
-     because it is not one. */
-  .equation {
-    display: flex; align-items: baseline; gap: var(--s3);
-    padding: var(--s2) 0 0 var(--s2);
-  }
-  .eqsign {
-    font-family: var(--font-display); font-size: var(--f-hero); font-weight: 600;
-    line-height: 1; color: var(--accent);
-  }
-  .eqval {
-    font-family: var(--font-machine); font-size: var(--f-lg); font-weight: 600;
-    color: var(--ink); overflow-wrap: anywhere; min-width: 0;
-  }
+  @media (pointer: coarse) { .anchor, .piece { min-height: 2.5rem; padding: 0 1rem; } }
+  .anchor[aria-pressed="true"], .piece[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  @media (hover: hover) { button.anchor:hover, button.piece:hover { border-color: var(--ink); } }
+  .flink { padding-bottom: var(--s5); padding-top: var(--s1); }
+  /* The head of the arrow sits on the line, not beside it. */
+  .flink .glyph { position: absolute; left: calc(var(--x) - .375rem + .5px); bottom: .25rem; width: .75rem; height: .75rem; color: var(--accent); }
+  .flink .glyph svg { display: block; width: 100%; height: 100%; }
+  .flink .move { font-weight: 600; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s3); }
+  .flink .lead { color: var(--ink-soft); margin-top: .1rem; max-width: 56ch; }
+  .cost { font-size: var(--f-xs); font-weight: 400; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
 
-  .ftext.overlap .same { color: var(--ink); font-weight: 600; }
-  .ftext.overlap .rest,
-  .near-row2 .rest { color: var(--ink-faint); }
-  .near-row2 .same {
-    color: var(--ink); font-weight: 600;
-    background: color-mix(in srgb, var(--ink) 7%, transparent);
-    box-shadow: inset 0 -1px 0 var(--ink-faint);
-  }
-  .near-row2 {
-    display: flex; align-items: baseline; gap: var(--s3);
-    padding: var(--s2) 0; border-top: 1px solid var(--line-soft);
-  }
-  .near-row2:first-child { border-top: 0; }
-  .near-row2 .nt {
-    flex: 1; min-width: 0; font-family: var(--font-machine); font-size: var(--f-xs);
-    line-height: var(--lh-snug); overflow-wrap: anywhere;
-  }
-  .near-row2 .ns {
-    flex: none; font-family: var(--font-machine); font-size: var(--f-xs);
-    color: var(--ink-faint); font-variant-numeric: tabular-nums;
-  }
+  /* Arithmetic is not a walk, so there is no line to follow: an equals sign
+     and a value, set as large as the claim. */
+  .walk.sum > *::before { content: none; }
+  .equation { display: flex; align-items: baseline; gap: var(--s4); padding: var(--s4) 0 0 0 !important; }
+  .eqsign, .eqval { font-family: var(--word); font-weight: 260; font-size: clamp(3rem, 2rem + 3.4vw, 5.5rem); line-height: .95; letter-spacing: -.04em; }
+  .eqsign { color: var(--accent); }
+  .eqval { min-width: 0; overflow-wrap: anywhere; font-variant-numeric: lining-nums tabular-nums; }
+  .eqval.long { font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.75rem); line-height: 1.08; }
 
-  .voters { display: grid; gap: 3px; margin-top: var(--s2); }
-  .voters div {
-    font-family: var(--font-machine); font-size: var(--f-xs); color: var(--ink-soft);
-    background: var(--surface); border-radius: var(--r-xs); padding: 3px var(--s2);
-    overflow-wrap: anywhere;
-  }
-  /* THE FAN.  A gutter on the left holds one drawn line per note; the lines
-     start at their own rows and meet one point at the bottom, where the arrow
-     out of the group begins. "They agree on this" is then a thing you see. */
-  .fan { position: relative; padding-left: 26px; margin-top: var(--s2); }
-  .fanrows { display: grid; gap: 3px; }
-  .fanrows > div {
-    font-family: var(--font-machine); font-size: var(--f-xs); color: var(--ink-soft);
-    background: var(--surface); border-radius: var(--r-xs); padding: 3px var(--s2);
-    overflow-wrap: anywhere;
-  }
-  .fanlines {
-    position: absolute; left: 0; top: 0; bottom: 0; width: 26px;
-    color: var(--accent);
-  }
-  .fanlines svg { display: block; width: 100%; height: 100%; }
-  .fanmore {
-    margin: var(--s2) 0 0 26px; font-size: var(--f-xs); color: var(--ink-faint);
-  }
-  .support {
-    display: flex; gap: var(--s2); align-items: flex-start; margin-top: var(--s3);
-    font-size: var(--f-sm); color: var(--ink-soft); line-height: var(--lh-snug);
-  }
-  .support svg { flex: none; color: var(--ok); margin-top: 2px; }
+  /* Three readings of your words, told apart by weight and by the rule under
+     them as well as by colour. The fill is a background and the rule a shadow
+     because both paint across spaces; an underline does not. */
+  .pane mark { background: none; color: inherit; }
+  .pane mark.carried { color: var(--accent-ink); font-weight: 500; box-shadow: inset 0 -2px 0 var(--accent); }
+  .pane mark.known { box-shadow: inset 0 -1px 0 var(--ink-soft); }
+  .pane mark.aside { color: var(--ink-faint); background: linear-gradient(90deg, currentColor 55%, transparent 55%) 0 100% / 5px 1px repeat-x; }
+  .pane mark.flash { background: var(--ink); color: var(--bg); box-shadow: none; }
+  .key, .tree-key { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); font-size: var(--f-sm); color: var(--ink-soft); }
+  .key { margin-top: var(--s3); }
+  .key span, .tree-key span { display: inline-flex; align-items: center; gap: .45rem; }
+  .key b { width: 1.25rem; height: .8rem; flex: none; }
+  .key b.carried { box-shadow: inset 0 -2px 0 var(--accent); }
+  .key b.known { box-shadow: inset 0 -1px 0 var(--ink-soft); }
+  .key b.aside { color: var(--ink-faint); background: linear-gradient(90deg, currentColor 55%, transparent 55%) 0 100% / 5px 1px repeat-x; }
+  .pieces { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
+  .piece { font-family: var(--word); font-size: var(--f-md); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .piece.carried { border-color: var(--accent); color: var(--accent-ink); }
+  .piece.aside { border-style: dashed; color: var(--ink-soft); }
+  .piece.more { cursor: default; border-color: transparent; font-family: var(--ui); }
+
+  /* The overlap: the part that is your text solid, the rest of the note faded. */
+  .overlap .same, .near-row2 .same { color: var(--ink); }
+  .overlap .same { box-shadow: inset 0 -2px 0 var(--accent); }
+  .overlap .rest, .near-row2 .rest { color: var(--ink-faint); }
+  /* The convergence: a line from every note, all bending into the walk. */
+  .fan { position: relative; margin: var(--s3) 0 0 calc(var(--x) - var(--in)); padding-left: calc(var(--in) - var(--x)); }
+  .fanrows { display: grid; }
+  .fanrows > div, .voters div { font-family: var(--word); font-size: 1.125rem; line-height: 1.3; padding: .3rem 0 .3rem var(--s2); overflow-wrap: anywhere; }
+  .fanlines { position: absolute; left: 0; top: 0; bottom: calc(-1 * var(--s4)); width: calc(var(--in) - var(--x)); color: var(--accent); }
+  .fanlines svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .walk > .agreement::before { bottom: 0; }
+  .fanmore { margin: var(--s2) 0 0; padding-left: var(--s2); font-size: var(--f-sm); color: var(--ink-soft); }
+  .voters { margin-top: var(--s2); border-left: 1px solid var(--line); padding-left: var(--s2); }
+  .support { display: flex; gap: var(--s3); align-items: flex-start; margin-top: var(--s4); color: var(--ink-soft); max-width: 58ch; }
+  .support svg { flex: none; margin-top: .2rem; color: var(--ink); }
   .support b { color: var(--ink); font-weight: 600; }
 
+  .near { margin-top: var(--s4); }
+  .near-row2 { display: flex; align-items: baseline; gap: var(--s4); padding: var(--s3) 0; border-top: 1px solid var(--line); }
+  .near-row2 .nt { flex: 1; min-width: 0; font-family: var(--word); font-size: 1.25rem; line-height: 1.3; overflow-wrap: anywhere; }
+  .near-row2 .same { box-shadow: inset 0 -1px 0 var(--ink); }
+  .near-row2 .ns { flex: none; font-size: var(--f-sm); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 
-  /* ---- what it nearly reached (a silence has a shape too) ---------------- */
-  .near { display: grid; gap: var(--s2); }
-
-  /* ---- the cost ladder ---------------------------------------------------- */
-  .ladder { display: grid; gap: 0; }
+  /* A cost is a length spent; a floor is a position on the same scale. One is
+     a line, the other a mark across it, and never the reverse. */
   .rung { padding: var(--s3) 0; }
-  .rung + .rung { border-top: 1px solid var(--line-soft); }
-  .rules { margin: var(--s3) 0 0; display: grid; gap: var(--s2); }
-  .rules p {
-    margin: 0; font-size: var(--f-sm); color: var(--ink-soft);
-    line-height: var(--lh-snug);
-  }
-  .rung .top { display: flex; align-items: baseline; gap: var(--s2); flex-wrap: wrap; }
-  .rung .name { font-size: var(--f-sm); font-weight: 600; }
-  .rung .stat {
-    font-size: var(--f-xs); border-radius: 99px; padding: 1px 7px;
-    background: var(--surface-2); color: var(--ink-soft);
-  }
-  .rung.won .stat { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
-  .rung .grade {
-    margin-left: auto; font-family: var(--font-machine); font-size: var(--f-xs);
-    color: var(--ink-faint); font-variant-numeric: tabular-nums;
-  }
-  .rung .gauge {
-    position: relative; height: 6px; border-radius: 99px;
-    background: var(--surface-2); margin-top: var(--s2); overflow: hidden;
-  }
-  .rung .gauge > i {
-    display: block; height: 100%; border-radius: 99px; background: var(--ink-faint);
-  }
-  /* A floor is a POSITION on the scale, not a quantity spent — so it is a mark
-     at that position, never a filled length. */
-  .rung .gauge > i.tick {
-    position: absolute; top: 0; bottom: 0; width: 2px; border-radius: 0;
-    background: var(--ink-faint);
-  }
-  .rung.floor .gauge {
-    background: none; box-shadow: inset 0 0 0 1px var(--line);
-  }
+  .rung .top { display: flex; align-items: baseline; gap: 0 var(--s3); flex-wrap: wrap; }
+  .rung .name { font-weight: 500; }
+  .rung .stat { font-size: var(--f-sm); color: var(--ink-soft); }
+  .rung.won .stat { color: var(--accent-ink); font-weight: 600; }
+  .rung .grade { margin-left: auto; font-size: var(--f-sm); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .rung .gauge { position: relative; height: 1px; background: var(--line); margin: .7rem 0 .5rem; }
+  .rung .gauge > i { position: absolute; left: 0; top: -1px; height: 3px; background: var(--ink-soft); }
   .rung.won .gauge > i { background: var(--accent); }
-  .rung .lead {
-    margin: var(--s2) 0 0; font-size: var(--f-sm); color: var(--ink-soft);
-    line-height: var(--lh-snug);
-  }
+  .rung .gauge > i.tick { top: -.3125rem; height: .6875rem; width: 1px; background: var(--ink); }
+  .rung .lead { margin: 0; font-size: var(--f-sm); color: var(--ink-soft); }
+  .rung.blocked .name { color: var(--ink-soft); }
+  .rules { margin: var(--s4) 0 0; display: grid; gap: var(--s2); }
+  .rules p { margin: 0; font-size: var(--f-sm); color: var(--ink-soft); }
 
-  /* ---- the trace, in the engine's own nesting ---------------------------- */
-  .tree-key {
-    display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); margin-bottom: var(--s2);
-    font-size: var(--f-xs); color: var(--ink-faint);
+  details.inline { margin-top: var(--s3); }
+  details.more { border-top: 1px solid var(--line); }
+  .acts + .flag, .acts + details.more { margin-top: var(--s7); }
+  summary { cursor: pointer; list-style: none; user-select: none; display: flex; align-items: center; gap: var(--s3); min-height: var(--tap); font-weight: 500; }
+  details.inline > summary { width: fit-content; }
+  details.more > summary { min-height: 3.75rem; font-size: var(--f-base); }
+  summary::-webkit-details-marker { display: none; }
+  /* A plus that loses its upright when there is nothing more to add. */
+  summary::before {
+    content: ""; flex: none; width: .6875rem; height: .6875rem; color: var(--accent);
+    background: linear-gradient(currentColor, currentColor) 50% 50% / 100% 1.5px no-repeat, linear-gradient(currentColor, currentColor) 50% 50% / 1.5px 100% no-repeat;
+    transition: transform .4s var(--ease), background-size .3s;
   }
-  .tree-key span { display: inline-flex; align-items: center; gap: 5px; }
-  .tree {
-    max-height: 420px; overflow: auto; overscroll-behavior: contain;
-    border-radius: var(--r-sm); background: var(--surface-2);
-  }
-  /* The key has to stay beside the rows it explains, not scroll off the top of
-     four hundred pixels of tree. */
-  .tree .tree-key {
-    position: sticky; top: 0; z-index: 1; margin: 0;
-    padding: var(--s2) var(--s3); background: var(--surface-2);
-    border-bottom: 1px solid var(--line-soft);
-  }
-  .trow { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: var(--s2); padding: 5px var(--s3); }
-  .trow + .trow { border-top: 1px solid var(--line-soft); }
-  .trow .ix {
-    font-family: var(--font-machine); font-size: var(--f-2xs); color: var(--ink-faint);
-    text-align: right; padding-top: 4px; font-variant-numeric: tabular-nums;
-  }
+  details[open] > summary::before { background-size: 100% 1.5px, 1.5px 0; transform: rotate(180deg); }
+  @media (hover: hover) { summary:hover { color: var(--accent-ink); } }
+  .inner { padding-bottom: var(--s5); color: var(--ink-soft); }
+  .inner > p { margin: 0 0 var(--s4); }
+  .rej { padding: var(--s3) 0; border-top: 1px solid var(--line); }
+  .rej b { color: var(--ink); font-weight: 500; display: block; }
+  .flag { display: flex; gap: var(--s3); align-items: flex-start; margin-bottom: var(--s5); padding: var(--s4); border: 1px solid var(--warm); }
+  .flag svg { flex: none; color: var(--warm); margin-top: .2rem; }
+
+  /* ---- the trace, in the engine's own nesting ---- */
+  .tree { max-height: 32rem; overflow: auto; overscroll-behavior: contain; border-top: 1px solid var(--line); scrollbar-width: thin; scrollbar-color: #3a3a40 transparent; }
+  .tree .tree-key { position: sticky; top: 0; z-index: 1; padding: var(--s3) 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .trow { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: var(--s3); padding: .4rem 0; }
+  .trow .ix { font-size: var(--f-xs); color: var(--ink-faint); text-align: right; padding-top: .15rem; font-variant-numeric: tabular-nums; }
   .trow .body { min-width: 0; }
-  .trow .nm { display: flex; align-items: center; gap: var(--s2); font-size: var(--f-sm); }
+  .trow .nm { display: flex; align-items: center; gap: .6rem; color: var(--ink); }
   .trow .nm .lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .trow .plain { font-size: var(--f-xs); color: var(--ink-soft); line-height: var(--lh-snug); }
-  /* Five families, and three of the five hues that survive both themes are
-     warm browns — indistinguishable at 7px, and worse for a reader who cannot
-     separate them at all. The SHAPE carries the category and the hue only
-     confirms it: square, ring, disc, diamond, disc, with the two discs far
-     apart in hue. */
-  .dotf { width: 7px; height: 7px; border-radius: 50%; flex: none; }
-  .dotf.read { border-radius: 1px; background: var(--ink-faint); }
-  .dotf.recall { background: none; box-shadow: inset 0 0 0 2px var(--cool); }
+  .trow .plain { font-size: var(--f-sm); padding-left: 1.1rem; }
+  .trow .enote, .trow .io { padding-left: 1.1rem; }
+  /* Five families: square, ring, disc, diamond, disc. The shape carries the
+     category and the hue only confirms it. */
+  .dotf { width: .5rem; height: .5rem; border-radius: 50%; flex: none; }
+  .dotf.read { border-radius: 0; background: var(--ink-faint); }
+  .dotf.recall { box-shadow: inset 0 0 0 2px var(--cool); }
   .dotf.walk { background: var(--accent); }
-  .dotf.weigh { border-radius: 1px; background: var(--warn); transform: rotate(45deg); }
-  .dotf.speak { background: var(--ok); }
-  .trow .rep {
-    flex: none; font-size: var(--f-2xs); font-weight: 600; color: var(--accent-ink);
-    background: var(--accent-soft); border-radius: 99px; padding: 0 6px;
-  }
-  .trow .dep {
-    flex: none; margin-left: auto; font-family: var(--font-machine);
-    font-size: var(--f-2xs); color: var(--ink-faint);
-  }
-  .trow .io {
-    display: flex; align-items: center; gap: 5px; margin-top: 3px;
-    font-family: var(--font-machine); font-size: var(--f-2xs); color: var(--ink-faint);
-    min-width: 0;
-  }
+  .dotf.weigh { border-radius: 0; background: var(--warm); transform: rotate(45deg) scale(.85); }
+  .dotf.speak { background: var(--ink); }
+  .trow .rep { flex: none; font-size: var(--f-xs); font-weight: 600; color: var(--accent-ink); }
+  .trow .dep { flex: none; margin-left: auto; padding-right: var(--s2); font-size: var(--f-xs); color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+  .trow .io { display: flex; align-items: center; gap: var(--s2); margin-top: .2rem; font-family: var(--raw); font-size: var(--f-xs); color: var(--ink-faint); min-width: 0; }
   .trow .io span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .trow .io span.to { color: var(--accent-ink); }
-
-  details.more { border-top: 1px solid var(--line); }
-  details.more > summary {
-    display: flex; align-items: center; min-height: var(--tap);
-    padding: var(--s3) var(--s4); cursor: pointer; list-style: none;
-    user-select: none; font-size: var(--f-sm); font-weight: 600;
-    color: var(--ink-soft);
-  }
-  details.more > summary::-webkit-details-marker { display: none; }
-  details.more > summary::before {
-    content: ""; flex: none; width: 0; height: 0; margin-right: var(--s2);
-    border: 4px solid transparent; border-left-color: currentColor;
-    transition: transform var(--t-med);
-  }
-  details.more[open] > summary::before { transform: rotate(90deg) translateX(-2px); }
-  details.more > summary:hover { color: var(--accent-ink); }
-  details.more .inner {
-    padding: 0 var(--s4) var(--s4); font-size: var(--f-sm); color: var(--ink-soft);
-  }
-  details.more .inner > p { margin: 0 0 var(--s3); line-height: var(--lh-snug); }
-
-  /* A disclosure that belongs to an act, not to the panel: it carries the act's
-     own indent and none of the appendix chrome. */
-  details.inline { margin-top: var(--s3); }
-  details.inline > summary {
-    display: inline-flex; align-items: center; gap: var(--s2);
-    min-height: 2.125rem; cursor: pointer; list-style: none; user-select: none;
-    font-size: var(--f-sm); font-weight: 600; color: var(--accent-ink);
-  }
-  details.inline > summary::-webkit-details-marker { display: none; }
-  details.inline > summary::before {
-    content: ""; flex: none; width: 0; height: 0;
-    border: 4px solid transparent; border-left-color: currentColor;
-    transition: transform var(--t-med);
-  }
-  details.inline[open] > summary::before { transform: rotate(90deg) translateX(-2px); }
-  details.inline > summary:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .inline-body { padding-top: var(--s2); }
-
-  .rej { padding: var(--s2) 0; border-top: 1px solid var(--line-soft); line-height: var(--lh-snug); font-size: var(--f-sm); }
-  .rej:first-child { border-top: 0; }
-  .rej b { color: var(--ink); font-weight: 600; display: block; }
-  .rej-raw {
-    margin-top: 3px; font-size: var(--f-xs); color: var(--ink-faint);
-    font-family: var(--font-machine); line-height: 1.45; overflow-wrap: anywhere;
-  }
-  .flag {
-    display: flex; gap: var(--s2); align-items: flex-start; margin: 0 var(--s4) var(--s4); padding: var(--s3);
-    border-radius: var(--r-sm); font-size: var(--f-sm); line-height: var(--lh-snug);
-    background: color-mix(in srgb, var(--warn) 11%, transparent); border: 0;
-  }
-  .flag svg { flex: none; color: var(--warn); margin-top: 2px; }
-
-  /* On a phone the explanation comes up as a SHEET from the bottom edge: full
-     width, its own scroll, a way out always in reach — instead of a panel that
-     pushes the answer out of the conversation.  Above 560px none of this
-     applies and the panel is the in-flow region it always was; resizing across
-     the boundary needs no script, only these two rules. */
-  .scrim { display: none; }
-  .sheet-bar { display: none; }
-  /* On a phone the panel is already a sheet that scrolls inside itself, and a
-     scroller nested in a disclosure nested in that sheet is a trap: the trace
-     ends up behind an inner scrollbar two levels down. Let them grow. */
-  /* The same condition that turns the panel into a sheet — a phone in
-     landscape is 740x360 and gets the sheet, so it needs the relief too. */
+  /* A scroller inside a disclosure inside a sheet is a trap; let them grow. */
   @media (max-width: 560px), (max-height: 560px) {
-    .pane, .tree { max-height: none; }
-    .tree .tree-key { position: static; }
+    .pane, .tree { max-height: none; } .tree .tree-key { position: static; }
   }
-  @media (max-width: 560px), (max-height: 560px) {
-    .scrim {
-      display: block; position: fixed; inset: 0; z-index: 20;
-      background: rgba(0, 0, 0, .38); animation: fade .2s var(--ease);
-    }
-    .explain.sheet {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 21;
-      max-height: 86vh; overflow-y: auto; overscroll-behavior: contain;
-      margin: 0; border-radius: var(--r-lg) var(--r-lg) 0 0; border-bottom: 0;
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-      animation: sheet-up .28s var(--ease);
-    }
-    .sheet-bar {
-      display: flex; align-items: center; justify-content: flex-end; position: sticky;
-      top: 0; z-index: 1; min-height: var(--tap); padding: 0 var(--s2);
-      background: var(--surface-2); border-bottom: 1px solid var(--line);
-    }
-    .sheet-bar .grab {
-      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-      width: 40px; height: 4px; border-radius: 99px; background: var(--line);
-    }
-    .sheet-close {
-      flex: none; width: var(--tap); height: var(--tap); display: grid; place-items: center;
-      border: 0; border-radius: var(--r-sm); background: none; color: var(--ink-soft);
-      cursor: pointer; transition: var(--t-fast);
-    }
-    .sheet-close:hover, .sheet-close:active { color: var(--accent); background: var(--surface); }
-  }
-  @keyframes fade { from { opacity: 0 } }
-  @keyframes sheet-up { from { transform: translateY(16px); opacity: .55 } }
-
-  /* A thread carries every earlier turn into the next answer, which is why a
-     long conversation can drift. That is invisible unless it is stated. */
-  .thread {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s3);
-    margin-bottom: var(--s2); font-size: var(--f-xs); color: var(--ink-faint);
-    line-height: var(--lh-snug);
-  }
-  .thread > span { flex: 1 1 12rem; min-width: 0; }
-  /* It is the same species as every other text button — it was deviating on
-     size, colour and underline all at once. */
-  .thread .linkbtn { margin-left: auto; flex: none; }
-
-  /* Reachable by keyboard, invisible until it is. */
-  .skip {
-    position: absolute; left: var(--s4); top: -100px; z-index: 30;
-    background: var(--surface); color: var(--accent-ink); box-shadow: var(--elev-2);
-    border-radius: var(--r-sm); padding: var(--s2) var(--s4);
-    font-size: var(--f-sm); font-weight: 600; text-decoration: none;
-    transition: top var(--t-fast);
-  }
-  .skip:focus { top: var(--s2); }
 
   /* ---------------- composer ---------------- */
-  .composer {
-    flex: none; border-top: 1px solid var(--line-soft); background: var(--bg);
-    padding: var(--s3) 0 var(--s4);
-    padding-bottom: calc(var(--s4) + env(safe-area-inset-bottom, 0px));
-    padding-right: var(--sbw);   /* same reservation as the header */
-  }
-  /* The one place you type is material, like a card — not another outlined box.
-     Focus is answered by a ring plus a deeper step, never by a border colour. */
-  .field {
-    display: flex; gap: var(--s2); align-items: flex-end; background: var(--surface);
-    border: 0; border-radius: var(--r); box-shadow: var(--elev-1);
-    padding: 4px 4px 4px var(--s4); transition: var(--t-fast);
-  }
-  .field:focus-within {
-    box-shadow: var(--elev-1), 0 0 0 2px color-mix(in srgb, var(--accent) 32%, transparent);
-  }
+  .composer { flex: none; padding: 0 var(--sbw) env(safe-area-inset-bottom, 0px) 0; background: var(--bg); }
+  .thread { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s4); font-size: var(--f-sm); color: var(--ink-soft); }
+  .thread > span { flex: 1 1 12rem; min-width: 0; }
+  .thread .linkbtn { margin-left: auto; flex: none; }
+  .field { position: relative; display: flex; align-items: flex-end; gap: var(--s4); border-top: 1px solid var(--ink); padding: var(--s3) 0; transition: border-color var(--fast); }
+  .field:focus-within { border-color: var(--accent); box-shadow: inset 0 2px 0 -1px var(--accent); }
   #q {
-    flex: 1; min-width: 0; border: 0; background: none; color: var(--ink); font: inherit;
-    font-size: var(--f-base); line-height: var(--lh-snug); resize: none; max-height: min(9.375rem, 30vh);
-    min-height: var(--tap); padding: 10px 0; outline: none;
+    flex: 1; min-width: 0; border: 0; background: none; color: var(--ink); outline: none; resize: none; border-radius: 0;
+    font: 400 clamp(1.25rem, 1.1rem + .6vw, 1.625rem)/1.35 var(--word); caret-color: var(--accent);
+    min-height: 3.25rem; max-height: min(10rem, 30vh); padding: .65rem 0 .35rem; scrollbar-width: thin;
   }
   #send {
-    flex: none; width: var(--tap); height: var(--tap); border-radius: var(--r-sm); border: 0; cursor: pointer;
-    background: var(--accent); color: var(--on-accent); display: grid; place-items: center; transition: var(--t-fast);
+    flex: none; width: 3rem; height: 3rem; border-radius: 50%; border: 0; cursor: pointer; display: grid; place-items: center;
+    background: var(--accent); color: var(--on-accent); transition: transform .35s var(--ease), background .25s, box-shadow .25s, color .25s;
   }
-  #send:disabled { opacity: .45; cursor: not-allowed; }
-  #send:active { background: var(--accent-ink); }
-  /* A consistent, visible keyboard focus ring on every control. The text
-     inputs set outline:none by id, so they need to be named explicitly to
-     win it back — a keyboard user must always be able to see where they are. */
-  button:focus-visible, summary:focus-visible, a:focus-visible,
-  .pair:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-  /* The two inputs are wrapped in a field that rings itself on focus-within,
-     so they must NOT also draw their own — two concentric marks of different
-     shapes is not a clearer focus state, it is a drawing error. */
-  #q:focus-visible, #exq:focus-visible { outline: none; }
-  summary:focus-visible { outline-offset: -2px; border-radius: var(--r-sm); }
-  .ex-top h3:focus, .ex-top h3:focus-visible { outline: none; }
-
-  /* A status bar, not a sentence: what it is on the left, how to drive it on the
-     right. */
-  .foot {
-    display: flex; justify-content: space-between; gap: var(--s3);
-    font-size: var(--f-xs); color: var(--ink-faint); margin: var(--s2) 0 0;
-  }
+  /* Nothing to send yet: the seal is there, not inked. */
+  #send:disabled { background: none; color: var(--ink-faint); box-shadow: inset 0 0 0 1px var(--ink-faint); cursor: not-allowed; }
+  #send:not(:disabled):active { transform: scale(.9); }
+  @media (hover: hover) { #send:not(:disabled):hover { transform: scale(1.08); } }
+  .foot { display: flex; justify-content: space-between; gap: var(--s3); margin: 0; padding-bottom: var(--s3); font-size: var(--f-xs); color: var(--ink-faint); }
+  .foot b { font-weight: 600; color: var(--ink-soft); }
   @media (max-width: 560px) { .foot { display: none; } }
-  /* Enter sends only where there is a key to hold with it, so the line that
-     says so may only appear there. */
   @media (pointer: coarse) { .foot .keys { display: none; } }
-  /* Landscape on a phone is ~360px tall: the composer must not take a third of
-     it, and the hint line below it has no business being there at all. */
   @media (max-height: 560px) {
-    /* The boot card is the tallest thing in the app and this is the shortest
-       viewport it meets; its actions have to stay within one screen. */
-    #boot { padding: var(--s3) var(--s4); }
-    .card { padding: var(--s4); }
-    .hint { font-size: var(--f-2xs); }
-  }
-  @media (max-height: 460px) {
-    .composer { padding: var(--s2) 0; padding-bottom: calc(var(--s2) + env(safe-area-inset-bottom, 0px)); padding-right: var(--sbw); }
-    #q { min-height: 38px; max-height: 84px; padding: 7px 0; }
     .foot { display: none; }
-    .welcome { padding-top: var(--s4); }
+    .field { padding: var(--s1) 0; } #q { max-height: 5.25rem; min-height: 2.75rem; }
+    #send { width: 2.75rem; height: 2.75rem; }
+    .msg.me { margin-top: var(--s5); padding-top: var(--s5); }
+    .ex-top { padding-top: 7rem; }
+  }
+  @media (max-width: 560px) {
+    .msg.me { margin-top: var(--s6); padding-top: var(--s6); }
+    .act { padding-top: var(--s6); }
+    .walk { --in: 2.125rem; }
+  }
+
+  /* Focus is always visible, in ink rather than in the accent, because the
+     accent is already saying something else on most of these. */
+  :is(button, summary, a):focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .pair:focus-visible { outline-offset: 0; }
+  .skip { position: absolute; left: var(--s4); top: -100px; z-index: 30; background: var(--ink); color: var(--bg); padding: var(--s3) var(--s5); font-size: var(--f-sm); font-weight: 500; text-decoration: none; }
+  .skip:focus { top: var(--s2); }
+
+  /* Reduced motion drops every entrance. What stays is the only signal that
+     work is in flight, and it breathes in place instead of travelling. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    .dot.busy, .working i, .spin, .state.active, .meter.idle > i { animation: blink 1.6s ease-in-out infinite !important; }
+    .meter.idle > i { width: 100% !important; }
+  }
+  /* A theme the reader forces on the page still has to show state. */
+  @media (forced-colors: active) {
+    .meter > i, .gauge > i, .dot, .state.done { forced-color-adjust: none; }
+    #send { border: 1px solid ButtonText; }
   }
 </style>
 </head>
@@ -1284,7 +730,7 @@ export const HTML = `<!doctype html>
 
 <header>
   <div class="wrap bar">
-    <div class="mark">Se<span>ma</span></div>
+    <div class="mark"><svg viewBox="0 0 32 32" aria-hidden="true"><circle class="d" cx="16" cy="16" r="16"/><path d="M8 20.5 14.5 9.5 18 22.5 24.5 13" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 20.5h0M14.5 9.5h0M18 22.5h0M24.5 13h0" stroke-width="5"/></svg>Sema</div>
     <div class="tag">A mind without weights — reasoning, not sampling</div>
     <div class="spacer"></div>
     <div class="status" role="status" aria-live="polite"><span class="dot busy" id="dot"></span><span id="state">starting</span></div>
@@ -1301,6 +747,8 @@ export const HTML = `<!doctype html>
 <section id="boot">
  <div class="wrap">
   <div class="card">
+   <canvas id="boot-field" aria-hidden="true"></canvas>
+   <div class="boot-main">
     <!-- What is announced is the PHASE, which changes a handful of times.
          The figure, the meter, the counters and the file list are rewritten
          several times a second for the length of a multi-gigabyte download:
@@ -1327,6 +775,7 @@ export const HTML = `<!doctype html>
       Sema keeps its knowledge as knowledge — a graph on disk, not weights. These files
       are fetched once from Hugging&nbsp;Face and saved beside this application.
     </p>
+   </div>
   </div>
  </div>
 </section>
@@ -1346,8 +795,8 @@ export const HTML = `<!doctype html>
       <div class="field">
         <textarea id="q" rows="1" placeholder="Ask Sema something…" aria-label="Ask Sema something" autocomplete="off"></textarea>
         <button id="send" title="Send" aria-label="Send">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M5 12h14M13 6l6 6-6 6"/>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 19V5M6 11l6-6 6 6"/>
           </svg>
         </button>
       </div>
@@ -1377,7 +826,7 @@ export const HTML = `<!doctype html>
   }
   function svg(paths, size, cls) {
     return '<svg class="' + (cls || '') + '" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" ' +
-      'fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg>';
+      'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg>';
   }
   function bytes(n) {
     if (n == null) return '—';
@@ -1403,7 +852,145 @@ export const HTML = `<!doctype html>
   // twenty-five point six.
   function group(n) { return Number(n).toLocaleString('en-US'); }
 
+  /* ================= the memory, drawn =================
+     A disc of points set by the golden angle, the way a sunflower packs its
+     seeds, so any number of them fills the circle evenly. One point stands for
+     a stated number of notes, never for a decoration. The points swell toward
+     one side as a halftone does, which is all that makes the disc a sphere,
+     and which also keeps it light where the title crosses it.
+     Nothing here runs when nothing changes: the engine reasons on this CPU. */
+  var GOLDEN = Math.PI * (3 - Math.sqrt(5));
+  var STILL = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function disc(cv, clear) {
+    var n = 0, lit = [], hot = -1, fill = null, bloom = 1, swell = 0;
+    var px = null, py = null, raf = 0, last = 0;
+    function draw(now) {
+      raf = 0;
+      if (!cv.isConnected) return;
+      var w = cv.clientWidth, dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (!w || !n) return;
+      if (cv.width !== Math.round(w * dpr)) cv.width = cv.height = Math.round(w * dpr);
+      var dt = Math.min(50, now - last); last = now;
+      var more = false;
+      if (bloom < 1) { bloom = STILL.matches ? 1 : Math.min(1, bloom + dt / 1500); more = bloom < 1; }
+      var goal = hot >= 0 ? 1 : 0;
+      if (swell !== goal) {
+        swell = STILL.matches ? goal : goal > swell ? Math.min(1, swell + dt / 180) : Math.max(0, swell - dt / 180);
+        more = more || swell !== goal;
+      }
+      var g = cv.getContext('2d'), R = w / 2, cs = getComputedStyle(cv);
+      var ink = cs.color, red = cs.borderTopColor;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, w, w);
+      var gap = Math.min(36, R * Math.sqrt(Math.PI / n)), reach = Math.max(70, R * .3);
+      function at(i) {
+        var d = Math.sqrt((i + .5) / n), a = i * GOLDEN - Math.PI / 2;
+        return [Math.cos(a) * d, Math.sin(a) * d, d];
+      }
+      // Points make way for words: none is drawn where a line of text runs.
+      var box = cv.getBoundingClientRect(), words = clear ? clear().map(function (b) {
+        return [b.left - box.left - 9, b.top - box.top - 1, b.right - box.left + 9, b.bottom - box.top + 1];
+      }) : [];
+      function covered(x, y, r) {
+        for (var k = 0; k < words.length; k++) {
+          var b = words[k];
+          if (x + r > b[0] && x - r < b[2] && y + r > b[1] && y - r < b[3]) return true;
+        }
+        return false;
+      }
+      function dot(x, y, r) { g.moveTo(x + r, y); g.arc(x, y, r, 0, 6.2832); }
+      function put(i, r) {
+        var p = at(i), x = R + p[0] * R * .97, y = R + p[1] * R * .97;
+        r = r || size(p);
+        if (!covered(x, y, r)) dot(x, y, r);
+      }
+      function size(p) {
+        // The lit side is up and to the left; the points grow away from it.
+        var s = (p[0] * .8 + p[1] * .6 + 1) / 2;
+        return gap * (.055 + .45 * Math.pow(s, 2.6));
+      }
+      g.fillStyle = ink;
+      if (fill !== null) {
+        // The download: what has arrived is ink, what has not is a pinprick.
+        g.globalAlpha = .3; g.beginPath();
+        for (var k = Math.ceil(fill * n); k < n; k++) put(k, gap * .1);
+        g.fill(); g.globalAlpha = 1; g.beginPath();
+        for (k = 0; k < fill * n; k++) put(k, 0);
+        g.fill();
+      } else {
+        g.beginPath();
+        for (var i = 0; i < n; i++) {
+          var p = at(i), grow = 1;
+          if (bloom < 1) {
+            grow = Math.max(0, Math.min(1, (bloom * 1.45 - p[2]) / .45));
+            grow = 1 - Math.pow(1 - grow, 3);
+            if (!grow) continue;
+          }
+          var x = R + p[0] * R * .97, y = R + p[1] * R * .97, r = size(p) * grow;
+          if (px !== null) {
+            var dx = x - px, dy = y - py, q = Math.sqrt(dx * dx + dy * dy);
+            if (q < reach && q > 0) {
+              var f = 1 - q / reach; f *= f;
+              x += dx / q * f * gap * 1.6; y += dy / q * f * gap * 1.6; r = r * (1 - f) + gap * .46 * f;
+            }
+          }
+          if (!covered(x, y, r) && lit.indexOf(i) < 0) dot(x, y, r);
+        }
+        g.fill();
+        g.fillStyle = red; g.beginPath();
+        var base = Math.max(4.5, Math.min(gap * .9, 11));
+        lit.forEach(function (i, k) {
+          var p = at(i), r = base * Math.max(0, Math.min(1, bloom * 3 - 2));
+          r *= k === hot ? 1 + 1.5 * swell : 1 - .35 * swell;
+          dot(R + p[0] * R * .97, R + p[1] * R * .97, r);
+        });
+        g.fill();
+      }
+      if (more) wake();
+    }
+    function wake() { if (!raf) raf = requestAnimationFrame(draw); }
+    if (window.ResizeObserver) new ResizeObserver(wake).observe(cv);
+    if (document.fonts) document.fonts.ready.then(wake);
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', wake);
+    return {
+      /** Show a memory of this many notes, and light the ones listed below it.
+       *  Returns how many notes one point stands for. */
+      hold: function (total, ids) {
+        var room = Math.max(300, Math.round(cv.clientWidth * cv.clientWidth * .0115));
+        var per = 1, steps = [2, 2.5, 2], s = 0;
+        while (total / per > room) per *= steps[s++ % 3];
+        var count = Math.max(1, Math.round(total / per));
+        if (count !== n) { if (!n) { bloom = 0; last = performance.now(); } n = count; }
+        var used = {};
+        lit = ids.map(function (id) {
+          // The same note always lights the same point.
+          var i = Math.floor((id * .6180339887 % 1) * n * .86);
+          while (used[i] && i < n - 1) i++;
+          used[i] = 1;
+          return i;
+        });
+        hot = -1; wake();
+        return per;
+      },
+      fill: function (share) { n = 1600; fill = share; wake(); },
+      hot: function (k) { if (k >= 0) { swell = Math.min(swell, .4); hot = k; } else hot = -1; last = performance.now(); wake(); },
+      lens: function (x, y) { px = x; py = y; wake(); }
+    };
+  }
+
   /* ================= boot ================= */
+  /** The boxes of the text itself, line by line, not of the blocks holding it. */
+  function lines(nodes) {
+    var out = [], run = document.createRange();
+    nodes.forEach(function (n) {
+      run.selectNodeContents(n);
+      out.push.apply(out, Array.from(run.getClientRects()));
+    });
+    return out;
+  }
+  var bootDisc = disc($('boot-field'), function () { return lines([$('boot-title'), $('boot-sub'), $('pct')]); });
+  bootDisc.fill(0);
   var rows = {};
   var history = [];   // recent throughput samples, for the live graph
   var HISTORY = 48;
@@ -1483,6 +1070,7 @@ export const HTML = `<!doctype html>
       meter.firstElementChild.style.width = pct.toFixed(2) + '%';
 
       $('figure').hidden = false;
+      bootDisc.fill(s.have / s.total);
       $('pct').innerHTML = pct.toFixed(1) + '<small>%</small>';
       $('of').textContent = bytes(s.have) + ' of ' + bytes(s.total);
 
@@ -1579,6 +1167,8 @@ export const HTML = `<!doctype html>
       $('app').classList.add('on');
       $('reset').classList.add('on');
       welcome();
+      resize();
+      if (document.fonts) document.fonts.ready.then(resize);
       focusComposer();
     }
   }
@@ -1600,34 +1190,66 @@ export const HTML = `<!doctype html>
 
   function welcome() {
     var w = el('div', 'welcome');
-    w.appendChild(el('h2', null, 'A mind without weights'));
-    w.appendChild(el('p', null,
+    var hero = el('div', 'hero');
+    var cv = el('canvas', 'field-disc');
+    cv.setAttribute('aria-hidden', 'true');
+    hero.appendChild(cv);
+    var field = disc(cv, function () {
+      // The header stands still while the disc scrolls under it, and brings its
+      // own ground once it does: it is only in the way at the top.
+      var out = lines(Array.from(hero.querySelectorAll('p')));
+      if (scroller.scrollTop <= 8) {
+        document.querySelectorAll('.status, .tag, .icon-btn').forEach(function (n) {
+          out.push(n.getBoundingClientRect());
+        });
+      }
+      return out;
+    });
+    if (window.matchMedia('(hover: hover)').matches && !STILL.matches) {
+      hero.onmousemove = function (e) {
+        var b = cv.getBoundingClientRect();
+        field.lens(e.clientX - b.left, e.clientY - b.top);
+      };
+      hero.onmouseleave = function () { field.lens(null, null); };
+    }
+    var h = el('h2');
+    h.appendChild(document.createTextNode('A mind '));
+    h.appendChild(el('br'));
+    h.appendChild(document.createTextNode('without '));
+    h.appendChild(el('i', null, 'weights'));
+    hero.appendChild(h);
+
+    var pitch = el('div', 'pitch');
+    pitch.appendChild(el('p', null,
       'Sema answers by walking a graph of stored notes and composing a chain of reasoning — ' +
       'never by sampling from a probability distribution. Ask it something, then open ' +
       '“Why this answer?” to see every step it took.'));
-
-    var c = el('div', 'caveat');
-    c.innerHTML = svg('<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/>', 16);
-    var d = el('div');
-    d.appendChild(el('b', null, 'Trained on a limited set of notes. '));
-    d.appendChild(document.createTextNode(
+    var c = el('p', 'caveat');
+    c.appendChild(el('b', null, 'Trained on a limited set of notes. '));
+    c.appendChild(document.createTextNode(
       'Not a language model, and no open-world knowledge: when nothing it holds ' +
       'answers you, it stays silent rather than invent — that silence is the point.'));
-    c.appendChild(d);
-    w.appendChild(c);
+    pitch.appendChild(c);
+    hero.appendChild(pitch);
+    var fieldNote = el('p', 'field-note');
+    hero.appendChild(fieldNote);
+    w.appendChild(hero);
 
     var box = el('div', 'explorer');
-    box.appendChild(el('div', 'try', 'Explore the training data'));
+    var side = el('div', 'ex-side'), main = el('div', 'ex-main');
+    box.appendChild(side);
+    box.appendChild(main);
+    side.appendChild(el('h3', null, 'Explore the training data'));
     // A first-time reader has no model of what "a stored note" is, and the
     // rows alone do not supply one. This says the SHAPE of a note, which
     // holds for any corpus this app is pointed at.
-    box.appendChild(el('p', 'caption',
-      'This is the memory itself. Each card below is one note it was given — ' +
+    side.appendChild(el('p', 'caption',
+      'This is the memory itself. Each line is one note it was given — ' +
       'some text, and what it was taught comes after it. Pick one to ask ' +
       'Sema about.'));
 
     var f = el('div', 'ex-field');
-    f.innerHTML = svg('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.5-4.5"/>', 15);
+    f.innerHTML = svg('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.5-4.5"/>', 17);
     var input = el('input', null);
     input.id = 'exq';
     input.type = 'search';
@@ -1638,21 +1260,25 @@ export const HTML = `<!doctype html>
     go.id = 'exgo';
     f.appendChild(input);
     f.appendChild(go);
-    box.appendChild(f);
+    side.appendChild(f);
 
     var meta = el('div', 'ex-meta');
     meta.setAttribute('aria-live', 'polite');
     meta.id = 'exmeta';
-    box.appendChild(meta);
+    side.appendChild(meta);
+    var heads = el('div', 'ex-heads');
+    heads.setAttribute('aria-hidden', 'true');
+    heads.appendChild(el('span', null, 'Given'));
+    heads.appendChild(el('span', null, 'It learnt'));
+    main.appendChild(heads);
     var list = el('div', 'ex-list');
     list.id = 'exlist';
-    box.appendChild(list);
+    main.appendChild(list);
     w.appendChild(box);
     log.appendChild(w);
 
-
     var shuffle = el('button', 'linkbtn ex-more', 'Show other examples');
-    box.appendChild(shuffle);
+    main.appendChild(shuffle);
 
     function load(q) {
       go.disabled = true;
@@ -1664,16 +1290,23 @@ export const HTML = `<!doctype html>
         ? 'Content-addressing the query against the graph…'
         : 'Reading notes from the store…'));
       list.innerHTML = '';
-      // The list is two-up from 1040px: an odd count there leaves a hole in
-      // the grid where a card should be.
-      var even = window.matchMedia('(min-width: 1040px)').matches;
-      fetch('/api/explore?limit=' + (q ? 8 : (even ? 6 : 5)) + '&q=' + encodeURIComponent(q))
+      heads.hidden = true;
+      fetch('/api/explore?limit=' + (q ? 8 : 6) + '&q=' + encodeURIComponent(q))
         .then(function (r) { return r.json().then(function (d) {
           // The same words the chat uses for the same status — this path was
           // the one place a bare 'HTTP 503' reached the reader.
           if (!r.ok) throw new Error((d && d.error) || httpReason(r.status)); return d;
         }); })
-        .then(function (d) { renderPairs(d, list, meta); })
+        .then(function (d) {
+          renderPairs(d, list, meta, field);
+          heads.hidden = !d.pairs.length;
+          if (!cv.isConnected) return;   // the pitch has retired, and its disc
+          var per = field.hold(d.totalContexts, d.pairs.map(function (p) { return p.contextId; }));
+          fieldNote.textContent = d.pairs.length
+            ? (per > 1 ? 'Each point is ' + group(per) + ' of its notes' : 'Each point is one note') +
+              ', and the red ones hold those listed below.'
+            : '';
+        })
         .catch(function (e) {
           meta.textContent = '';
           meta.className = 'ex-meta bad';
@@ -1705,7 +1338,7 @@ export const HTML = `<!doctype html>
     load('');
   }
 
-  function renderPairs(d, list, meta) {
+  function renderPairs(d, list, meta, field) {
     list.innerHTML = '';
     // "stored notes" — the words the rest of the page uses.  "learnt contexts"
     // is Sema's own vocabulary for the same thing, and it was the one place it
@@ -1733,23 +1366,19 @@ export const HTML = `<!doctype html>
     meta.appendChild(el('span', null, d.browsed
       ? 'A few of the ' + held + ', picked at random'
       : d.pairs.length + ' matched · ' + d.resolved + ' parts of your text recognised'));
-    meta.appendChild(el('span', 'dim', '· ' + d.tookMs + ' ms'));
+    meta.appendChild(el('span', 'dim', d.tookMs + ' ms'));
 
-    d.pairs.forEach(function (p) {
+    d.pairs.forEach(function (p, k) {
       // The whole card is a <button>, and a button's content model is PHRASING
       // content — block-level divs inside it are invalid HTML.  Spans with the
-      // same classes keep the layout (the CSS gives .side/.sc flex and .rule a
-      // block box) and make the markup valid.
+      // same classes keep the layout (the CSS lays them out as a grid) and make the markup valid.
       var b = el('button', 'pair');
-      var s1 = el('span', 'side');
-      s1.appendChild(el('span', 'lbl', 'Given'));
+      var s1 = el('span', 'given');
       var v1 = el('span', 'val', p.context + (p.contextTruncated ? '…' : ''));
       v1.dir = 'auto';
       s1.appendChild(v1);
       b.appendChild(s1);
-      b.appendChild(el('span', 'rule'));
-      var s2 = el('span', 'side learnt');
-      s2.appendChild(el('span', 'lbl', 'It learnt'));
+      var s2 = el('span', 'learnt');
       var v2 = el('span', 'val', p.continuation + (p.continuationTruncated ? '…' : ''));
       v2.dir = 'auto';
       s2.appendChild(v2);
@@ -1761,8 +1390,11 @@ export const HTML = `<!doctype html>
           'matched on ' + p.matchedBytes + ' bytes of your text'));
       }
       var go = el('span', 'go');
-      go.innerHTML = svg('<path d="M5 12h14M13 6l6 6-6 6"/>', 15);
+      go.innerHTML = svg('<path d="M4 12h16M14 6l6 6-6 6"/>', 16);
       b.appendChild(go);
+      // The point in the disc that holds this note answers to its line.
+      b.onmouseenter = b.onfocus = function () { field.hot(k); };
+      b.onmouseleave = b.onblur = function () { field.hot(-1); };
       b.setAttribute('aria-label', 'Ask Sema: ' + p.context);
       b.onclick = function () {
         var draft = $('q').value.trim();
@@ -1782,7 +1414,7 @@ export const HTML = `<!doctype html>
   }
 
   /* ================= explanation ================= */
-  var CHEV = '<path d="M6 9l6 6 6-6"/>';
+  var ARROW = '<path d="M4 12h16M14 6l6 6-6 6"/>';
 
   function plural(n, one, many) {
     return n + ' ' + (n === 1 ? one : (many || one + 's'));
@@ -1805,11 +1437,41 @@ export const HTML = `<!doctype html>
     'cast': 'applied a learnt pattern'
   };
 
-  /** One act of the explanation: a number on the rail, a title, a line of
-   *  orientation, and then the concrete material the act is ABOUT. */
-  function act(n, title, lede) {
+  /** THE SEAL.  Sema is Greek for a sign, and every answer is signed with one,
+   *  drawn from its own trace and from nothing else: a point for each step, in
+   *  the order they ran, turned by the golden angle from the one before; a line
+   *  from each step to every earlier one whose output it used. The same steps
+   *  draw the same seal, always. "big" is the same drawing opened up, with the
+   *  five families of work told apart. */
+  function seal(x, big) {
+    var t = x.trace || [], n = Math.max(1, t.length), at = {}, fam = {}, lines = '';
+    t.forEach(function (s, i) { at[s.i] = i; });
+    function pt(i) {
+      var d = 84 * Math.sqrt((i + .5) / n), a = i * GOLDEN - Math.PI / 2;
+      return (100 + d * Math.cos(a)).toFixed(1) + ' ' + (100 + d * Math.sin(a)).toFixed(1);
+    }
+    t.forEach(function (s, i) {
+      fam[s.family] = (fam[s.family] || '') + 'M' + pt(i) + 'h0';
+      (s.from || []).forEach(function (j) {
+        if (at[j] != null) lines += 'M' + pt(i) + 'L' + pt(at[j]);
+      });
+    });
+    var u = 1 / Math.sqrt(n);
+    function px(k, lo, hi) { return Math.max(lo, Math.min(hi, k * u)).toFixed(2); }
+    return '<svg class="seal' + (x.outcome === 'silent' ? ' blank' : '') + (big ? ' big' : '') +
+      '" viewBox="0 0 200 200" aria-hidden="true">' +
+      (big ? '' : '<circle class="disc" cx="100" cy="100" r="99"/>') +
+      '<path class="chords" stroke-width="' + (big ? px(4, .16, .6) : px(8 * Math.min(1, 12 * u), .06, 1.7)) + '" d="' + lines + '"/>' +
+      Object.keys(fam).map(function (k) {
+        return '<path class="tk ' + k + '" stroke-width="' + (big ? px(34, .8, 7) : px(50, 1.2, 10)) +
+          '" d="' + fam[k] + '"/>';
+      }).join('') + '</svg>';
+  }
+
+  /** One act of the explanation: a title, a line of orientation, and then the
+   *  concrete material the act is ABOUT. */
+  function act(title, lede) {
     var a = el('div', 'act');
-    a.appendChild(el('div', 'no', String(n)));
     a.appendChild(el('h4', null, title));
     if (lede) a.appendChild(el('p', 'lede', lede));
     return a;
@@ -1826,16 +1488,14 @@ export const HTML = `<!doctype html>
     return { box: n, head: h };
   }
 
-  /** The connector between two boxes: a drawn arrow on the left, the move it
-   *  made beside it, and one sentence on why that move is the one that carried
+  /** The connector between two places: the walk's own line carries on down the
+   *  left with an arrowhead on it, the move it made is beside it, and one sentence on why that move is the one that carried
    *  the answer. */
   function flink(link, headline) {
     var l = el('div', 'flink');
     var g = el('div', 'glyph');
-    g.innerHTML = '<svg width="24" height="30" viewBox="0 0 24 30" fill="none" ' +
-      'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" ' +
-      'stroke-linejoin="round" aria-hidden="true">' +
-      '<path d="M12 1v22"/><path d="M6 17l6 6 6-6"/></svg>';
+    g.innerHTML = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" ' +
+      'aria-hidden="true"><path d="M1 5l5 6 5-6"/></svg>';
     l.appendChild(g);
     var m = el('div', 'move');
     // The panel's one-line verdict is often this very move, word for word, and
@@ -1846,7 +1506,7 @@ export const HTML = `<!doctype html>
       headline.toLowerCase().indexOf(link.label.toLowerCase()) >= 0;
     var lead = said && link.plain ? null : link.plain;
     m.appendChild(document.createTextNode(
-      said && link.plain ? link.plain : link.label));
+      said && link.plain ? link.plain : upper(link.label)));
     if (link.cost != null) {
       var c = el('span', 'cost', 'cost ' + link.cost);
       c.title = 'What this move cost on the engine\\'s one scale. Lower is cheaper. ' +
@@ -1880,17 +1540,17 @@ export const HTML = `<!doctype html>
     // at one point in the bottom-left corner — the point the next arrow leaves
     // from. No measurement, no layout dependency, and it is the rows that
     // converge rather than a decoration under them.
-    var W = 26, paths = '';
+    var W = 35, paths = '';
     for (var i = 0; i < n; i++) {
       var y = (i + 0.5).toFixed(2);
       paths += '<path d="M' + W + ' ' + y + ' C' + (W * 0.3) + ' ' + y +
-        ', 3 ' + ((i + n) / 2).toFixed(2) + ', 3 ' + n + '"' +
+        ', 0 ' + ((i + n) / 2).toFixed(2) + ', 0 ' + n + '"' +
         ' vector-effect="non-scaling-stroke"/>';
     }
     var d = el('div', 'fanlines');
     d.setAttribute('aria-hidden', 'true');
     d.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + n + '" preserveAspectRatio="none" ' +
-      'fill="none" stroke="currentColor" stroke-width="1.1">' + paths + '</svg>';
+      'fill="none" stroke="currentColor" stroke-width="1">' + paths + '</svg>';
     return d;
   }
 
@@ -1921,6 +1581,9 @@ export const HTML = `<!doctype html>
     var silent = x.outcome === 'silent';
 
     /* ── the verdict ─────────────────────────────────────────────────── */
+    var sign = el('div', 'sign');
+    sign.innerHTML = seal(x, true);
+    root.appendChild(sign);
     var top = el('div', 'ex-top');
     top.appendChild(el('h3', null, silent
       ? 'Why Sema stayed silent'
@@ -1938,7 +1601,11 @@ export const HTML = `<!doctype html>
     if (x.provenance && PROVENANCE[x.provenance]) {
       tags.appendChild(el('span', 'tagx', PROVENANCE[x.provenance]));
     }
-    top.appendChild(tags);
+    if (tags.firstChild) top.appendChild(tags);
+    top.appendChild(el('p', 'sign-note',
+      'The figure above is this ' + (silent ? 'silence' : 'answer') + ', drawn from its trace: a point for ' +
+      (x.trace.length === 1 ? 'its one row' : 'each of its ' + group(x.trace.length) + ' rows') +
+      ', in order from the centre, and a line to every earlier one it used.'));
 
     // Sema's own notes are the auditable record and have to stay reachable, but
     // printed inline they put a cost float on every row. One switch, off by
@@ -1946,7 +1613,7 @@ export const HTML = `<!doctype html>
     var tech = el('button', 'linkbtn quiet techbtn');
     var techOn = false;
     function paintTech() {
-      root.className = 'explain' + (techOn ? ' tech' : '');
+      root.classList.toggle('tech', techOn);
       tech.textContent = techOn ? 'Hide Sema\\'s own notes' : 'Show Sema\\'s own notes';
       tech.setAttribute('aria-pressed', techOn ? 'true' : 'false');
     }
@@ -1958,8 +1625,7 @@ export const HTML = `<!doctype html>
     var acts = el('div', 'acts');
     root.appendChild(acts);
 
-    /* ── the acts, numbered as they are built ────────────────────────── */
-    var actNo = 0;
+    /* ── the acts ─────────────────────────────────────────────────────── */
     var r = x.reading;
 
     // THE PAINTED QUESTION.  Built once and placed wherever the story needs
@@ -2104,11 +1770,12 @@ export const HTML = `<!doctype html>
 
     /* ── the flow, which leads, because it is what was asked ─────────── */
     if (x.chain.nodes.length) {
-      var a2 = act(++actNo, 'Where the answer came from',
-        'Every box is a real place in its memory, read back word for word; every ' +
-        'arrow is a move it actually made. Nothing below was invented — it is all ' +
+      var a2 = act('Where the answer came from',
+        'Every point on this line is a real place in its memory, read back word for word; ' +
+        'every arrow is a move it actually made. Nothing below was invented — it is all ' +
         'notes Sema was given.');
 
+      var walk = el('div', 'walk');
       var nodes = x.chain.nodes, links = x.chain.links;
       // When the stored note is your sentence word for word, "your words" and
       // "the note" are ONE place; two boxes with an arrow between them would
@@ -2154,17 +1821,18 @@ export const HTML = `<!doctype html>
         if (i && links[i - 1].move === 'alu') {
           var eq = el('div', 'equation');
           eq.appendChild(el('span', 'eqsign', '='));
-          var eqv = el('div', 'eqval', n.text);
+          var eqv = el('div', 'eqval' + (n.text.length > 14 ? ' long' : ''), n.text);
           eqv.dir = 'auto';
           eq.appendChild(eqv);
-          a2.appendChild(eq);
-          a2.appendChild(el('p', 'caption',
+          walk.classList.add('sum');
+          walk.appendChild(eq);
+          walk.appendChild(el('p', 'caption',
             'Worked out, not looked up. This answer is in none of its notes, which ' +
             'is why it is exact and why it can be right about a sum it was never taught.'));
           return;
         }
         if (i) {
-          a2.appendChild(flink(
+          walk.appendChild(flink(
             i === 1 && overlapAt > 0
               ? {
                 move: links[0].move,
@@ -2243,14 +1911,16 @@ export const HTML = `<!doctype html>
             : '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', 15);
           var st = el('div');
           st.appendChild(el('b', null,
-            (n.support.capped ? 'at least ' : '') + group(n.support.total) + ' other ways '));
+            (n.support.capped ? 'at least ' : '') + group(n.support.total) +
+              (n.support.total === 1 ? ' other way ' : ' other ways ')));
           // An answer recalled backwards, from what the question was taught to
           // follow, used none of these notes: they show it exists in memory,
           // not that it fits your question, and "it does not rest on one note"
           // would be false reassurance.
           st.appendChild(document.createTextNode(n.support.used
-            ? 'of asking also reach this same answer, so it does not rest on one note.'
-            : 'of asking also lead to this answer in memory. The engine did not use them: ' +
+            ? 'of asking also ' + (n.support.total === 1 ? 'reaches' : 'reach') +
+              ' this same answer, so it does not rest on one note.'
+            : 'of asking also ' + (n.support.total === 1 ? 'leads' : 'lead') + ' to this answer in memory. The engine did not use them: ' +
               'they show the answer exists, not that it fits what you asked.'));
           if (n.support.samples.length) {
             var more = el('button', 'linkbtn', 'Show a few');
@@ -2270,8 +1940,9 @@ export const HTML = `<!doctype html>
           sup.appendChild(st);
           f.box.appendChild(sup);
         }
-        a2.appendChild(f.box);
+        walk.appendChild(f.box);
       });
+      a2.appendChild(walk);
       a2.appendChild(recognitionDetail());
       acts.appendChild(a2);
     } else {
@@ -2279,7 +1950,7 @@ export const HTML = `<!doctype html>
       // carry the story: each one shown against YOUR words, with the stretch
       // they share solid and the rest faded. "Close, but not close enough" is
       // then something you look at rather than a number you take on trust.
-      var a1 = act(++actNo, 'What it read', null);
+      var a1 = act('What it read', null);
       a1.appendChild(pane);
       a1.appendChild(el('p', 'caption', r.covered > 0
         ? 'Underlined: wording it had seen before. Everything else is new to it.'
@@ -2287,7 +1958,7 @@ export const HTML = `<!doctype html>
       a1.appendChild(recognitionDetail());
       acts.appendChild(a1);
 
-      var a2b = act(++actNo, 'What it nearly reached',
+      var a2b = act('What it nearly reached',
         'No chain of reasoning got anywhere, so there is none to draw. What there ' +
         'is instead is the closest thing it holds.');
       if (x.nearest.length) {
@@ -2329,7 +2000,7 @@ export const HTML = `<!doctype html>
       // sum". It is also the most technical content here (cost, floor, route,
       // grade). So the FACT that routes were weighed stays in one line, where
       // it belongs in the story, and the ladder itself is one click away.
-      var a3 = act(++actNo, 'What it weighed', null);
+      var a3 = act('What it weighed', null);
       var won = null, empties = 0;
       w.routes.forEach(function (rt) {
         if (rt.state === 'won') won = rt;
@@ -2558,7 +2229,7 @@ export const HTML = `<!doctype html>
   (function scrollbarWidth() {
     var probe = document.createElement('div');
     probe.style.cssText =
-      'position:absolute;top:-9999px;width:100px;height:100px;overflow:scroll';
+      'position:absolute;top:-9999px;width:100px;height:100px;overflow:scroll;scrollbar-width:thin';
     document.body.appendChild(probe);
     var w = probe.offsetWidth - probe.clientWidth;
     probe.remove();
@@ -2571,6 +2242,9 @@ export const HTML = `<!doctype html>
     var q = $('q');
     try { q.focus({ preventScroll: true }); } catch (e) { q.focus(); }
   }
+  scroller.addEventListener('scroll', function () {
+    document.querySelector('header').classList.toggle('over', scroller.scrollTop > 8);
+  }, { passive: true });
   function toBottom() { scroller.scrollTop = scroller.scrollHeight; }
 
   // Reasoning over a multi-gigabyte store is not instant, so the header says
@@ -2588,17 +2262,23 @@ export const HTML = `<!doctype html>
     var w = log.querySelector('.welcome');
     if (!w || w.classList.contains('retired')) return;
     w.classList.add('retired');
-    ['h2', '.caveat'].forEach(function (sel) {
-      var n = w.querySelector(sel);
-      if (n) n.remove();
-    });
-    var lead = w.querySelector(':scope > p');
-    if (lead) lead.remove();
+    w.querySelector('.hero').remove();
+  }
+
+  /** How large a reply is set: as large as its own length allows. A bare
+   *  number fills the page; a paragraph is a paragraph. Scripts that stack
+   *  marks over and under the line get the leading they need. */
+  function setAnswer(b, text) {
+    b.textContent = text;
+    var n = text.trim().length;
+    b.className = 'bubble said ' +
+      (/\\n/.test(text.trim()) ? '' : n <= 12 ? 'xl' : n <= 64 ? 'l' : n <= 220 ? 'm' : '') +
+      (/[^\\u0000-\\u024f\\u1e00-\\u22ff]/.test(text) ? ' tall' : '');
   }
 
   function addMessage(role, text) {
     var m = el('div', 'msg ' + (role === 'me' ? 'me' : 'ai'));
-    m.appendChild(el('div', 'who', role === 'me' ? 'You' : 'Sema'));
+    m.appendChild(el('div', 'who sr', role === 'me' ? 'You' : 'Sema'));
     var b = el('div', 'bubble');
     b.dir = 'auto';
     // The ANSWER is the announcement, not the page it lands on. #log holds the
@@ -2623,15 +2303,20 @@ export const HTML = `<!doctype html>
 
   /** Everything that is not the open sheet, taken out of reach. */
   function inertBehind(on) {
-    ['scroll', 'thread'].forEach(function (id) { mark($(id)); });
-    mark(document.querySelector('header'));
-    mark(document.querySelector('.composer'));
-    function mark(n) {
-      if (!n) return;
+    [document.querySelector('header'), $('app')].forEach(function (n) {
       if (on) n.setAttribute('inert', '');
       else n.removeAttribute('inert');
-    }
+    });
   }
+
+  // Three places the explanation can open, by the room there is: over the page
+  // from the bottom edge, beside it, or in the flow under its own answer.
+  var SHEET = window.matchMedia('(max-width: 560px), (max-height: 560px)');
+  var SIDE = window.matchMedia('(min-width: 1100px) and (min-height: 561px)');
+  var placeOpen = null;
+  [SHEET, SIDE].forEach(function (mq) {
+    mq.addEventListener('change', function () { if (placeOpen) placeOpen(); });
+  });
 
   function attachWhy(msg, x) {
     var btn = el('button', 'why');
@@ -2640,71 +2325,85 @@ export const HTML = `<!doctype html>
     // reader can move between them and knows what it landed in.
     var panelId = 'why-' + (++whySeq);
     btn.setAttribute('aria-controls', panelId);
-    btn.innerHTML = svg('<circle cx="12" cy="12" r="9"/><path d="M9.2 9.2a3 3 0 1 1 4 2.8c-.8.3-1.2 1-1.2 1.8v.3M12 17h.01"/>', 14) +
-      '<span>' + (x.answer ? 'Why this answer?' : 'Why the silence?') + '</span>' +
-      svg(CHEV, 12, 'chev');
-    var panel = null, scrim = null, asSheet = false;
+    btn.innerHTML = seal(x) +
+      '<span class="lab">' + (x.answer ? 'Why this answer?' : 'Why the silence?') + '</span>' +
+      svg(ARROW, 17, 'arrow');
+    var panel = null, scrim = null, mode = '';
 
     function close() {
       if (!panel) return;
       if (scrim) { scrim.remove(); scrim = null; inertBehind(false); }
-      var wasSheet = asSheet;
-      panel.remove(); panel = null; asSheet = false;
-      closeOpenSheet = null;
+      var had = mode !== 'inline' || panel.contains(document.activeElement);
+      panel.remove(); panel = null; mode = '';
+      closeOpenSheet = placeOpen = null;
+      document.body.classList.remove('split');
       btn.setAttribute('aria-expanded', 'false');
-      // A sheet took the focus with it when it opened; give it back.
-      if (wasSheet) btn.focus();
+      // It took the focus with it when it opened; give it back.
+      if (had) { try { btn.focus({ preventScroll: true }); } catch (e) { btn.focus(); } }
+    }
+
+    /** Put the panel where there is room for it. Called again if a window
+     *  crosses a boundary while the panel is open, so it is never stranded in
+     *  a shape the new size does not have. A sheet and a side panel live on
+     *  the BODY: inside the conversation they would sit under the very
+     *  "inert" that keeps focus out of what is behind them. */
+    function place() {
+      var next = SHEET.matches ? 'sheet' : SIDE.matches ? 'side' : 'inline';
+      if (next === mode) return;
+      mode = next;
+      var held = panel.contains(document.activeElement) ? document.activeElement : null;
+      panel.classList.remove('sheet', 'side', 'inline-panel');
+      panel.classList.add(mode === 'inline' ? 'inline-panel' : mode);
+      (mode === 'inline' ? msg : document.body).appendChild(panel);
+      document.body.classList.toggle('split', mode === 'side');
+      if (mode === 'sheet') {
+        // The scrim makes it modal to the eye; these make it modal to everyone
+        // else.
+        scrim = el('div', 'scrim');
+        scrim.onclick = close;
+        document.body.insertBefore(scrim, panel);
+        panel.setAttribute('role', 'dialog');
+        panel.setAttribute('aria-modal', 'true');
+      } else {
+        if (scrim) { scrim.remove(); scrim = null; }
+        panel.setAttribute('role', 'region');
+        panel.removeAttribute('aria-modal');
+      }
+      inertBehind(mode === 'sheet');
+      if (held) held.focus({ preventScroll: true });   // moving it dropped the focus
     }
 
     btn.onclick = function () {
-      if (btn.getAttribute('aria-expanded') === 'true') { close(); return; }
+      if (panel) { close(); return; }
+      if (closeOpenSheet) closeOpenSheet();   // one open at a time
       panel = renderExplanation(x);
       panel.id = panelId;
-      panel.setAttribute('role', 'region');
       panel.setAttribute('aria-label', x.answer
         ? 'Why Sema gave this answer'
         : 'Why Sema stayed silent');
-      // A phone has no room for a panel that pushes the answer off-screen: the
-      // sheet takes the bottom edge, scrolls inside itself, and carries its own
-      // way out.  Wider screens keep the panel above the button, in flow.
-      asSheet = window.matchMedia('(max-width: 560px), (max-height: 560px)').matches;
-      var closer = null;
-      if (asSheet) {
-        panel.classList.add('sheet');
-        var bar = el('div', 'sheet-bar');
-        bar.appendChild(el('i', 'grab'));
-        closer = el('button', 'sheet-close');
-        closer.type = 'button';
-        closer.setAttribute('aria-label', 'Close the explanation');
-        closer.innerHTML = svg('<path d="M6 6l12 12M18 6L6 18"/>', 16);
-        closer.onclick = close;
-        bar.appendChild(closer);
-        panel.insertBefore(bar, panel.firstChild);
-        scrim = el('div', 'scrim');
-        scrim.onclick = close;
-        document.body.appendChild(scrim);
-        // The scrim makes it modal to the eye; these make it modal to everyone
-        // else. Without them Tab walks out of the sheet into the composer and
-        // the cards underneath a 38%-black overlay.
-        panel.setAttribute('role', 'dialog');
-        panel.setAttribute('aria-modal', 'true');
-        inertBehind(true);
-      }
-      msg.appendChild(panel);
+      var bar = el('div', 'sheet-bar');
+      var closer = el('button', 'sheet-close');
+      closer.type = 'button';
+      closer.setAttribute('aria-label', 'Close the explanation');
+      closer.innerHTML = svg('<path d="M6 6l12 12M18 6L6 18"/>', 18);
+      closer.onclick = close;
+      bar.appendChild(closer);
+      panel.insertBefore(bar, panel.firstChild);
+      place();
       btn.setAttribute('aria-expanded', 'true');
-      if (asSheet) {
-        closeOpenSheet = close;
-        var head = panel.querySelector('h3');
-        if (head) {
-          head.tabIndex = -1;
-          try { head.focus({ preventScroll: true }); } catch (e) { head.focus(); }
-        } else {
-          closer.focus();
-        }
-      } else {
+      closeOpenSheet = close;
+      placeOpen = place;
+      if (mode === 'inline') {
         // Bring the panel's top into view rather than jumping to the bottom of
         // a tall explanation — the reader wants to start at step one.
         panel.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      } else {
+        var head = panel.querySelector('h3');
+        head.tabIndex = -1;
+        try { head.focus({ preventScroll: true }); } catch (e) { head.focus(); }
+        // The page beside it has just been set narrower: keep the answer this
+        // is about where the reader can see it.
+        if (mode === 'side') msg.scrollIntoView({ block: 'center' });
       }
     };
     msg.appendChild(btn);
@@ -2721,6 +2420,8 @@ export const HTML = `<!doctype html>
     if (!text || busy) return;
     var failed = false;
     busy = true;
+    // The panel beside the page belongs to the answer it explains.
+    if (closeOpenSheet && SIDE.matches) closeOpenSheet();
     // A reset while this turn is in flight makes its answer STALE: the epoch
     // guard below drops it instead of pasting it onto a fresh thread.
     var mine = epoch;
@@ -2735,7 +2436,13 @@ export const HTML = `<!doctype html>
     turns++;
     paintThread();
     var pending = addMessage('ai', null);
-    pending.bubble.innerHTML = '<div class="dots"><i></i><i></i><i></i></div>';
+    var ring = el('div', 'working');
+    ring.appendChild(el('i'));
+    pending.msg.classList.add('busy');
+    pending.msg.appendChild(ring);
+    toBottom();
+
+    function rest() { ring.remove(); pending.msg.classList.remove('busy'); }
 
     fetch('/api/chat', {
       method: 'POST',
@@ -2753,10 +2460,11 @@ export const HTML = `<!doctype html>
       }); })
       .then(function (d) {
         if (mine !== epoch) return;   // the thread was reset under this turn
+        rest();
         if (d.answer) {
-          pending.bubble.textContent = d.answer;
+          setAnswer(pending.bubble, d.answer);
         } else {
-          pending.bubble.className = 'bubble silent';
+          pending.bubble.className = 'bubble silent said m';
           pending.bubble.textContent =
             'Nothing I hold bears on that. I was trained on a limited set of notes, so ' +
             'rather than invent an answer, I say nothing.';
@@ -2765,6 +2473,7 @@ export const HTML = `<!doctype html>
       })
       .catch(function (err) {
         if (mine !== epoch) return;   // stale: its bubble went with the reset
+        rest();
         pending.bubble.className = 'bubble silent err-bubble';
         pending.bubble.textContent = '';
         pending.bubble.appendChild(el('p', 'err-line',
@@ -2853,7 +2562,7 @@ export const HTML = `<!doctype html>
     // In rem, like the CSS cap it mirrors, so a reader who has set larger
     // text gets a proportionally taller field rather than the same box.
     var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-    return Math.max(rem * 4.75, Math.min(rem * 9.375, Math.round(viewportH() * 0.28)));
+    return Math.max(rem * 4.75, Math.min(rem * 10, Math.round(viewportH() * 0.28)));
   }
   function viewportH() {
     return (window.visualViewport && window.visualViewport.height) ||
