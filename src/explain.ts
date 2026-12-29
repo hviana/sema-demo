@@ -115,7 +115,6 @@ const MECH: Record<string, Mech> = {
     label: "Joining two halves with wording it was taught",
     family: "walk",
   },
-  split: { label: "Cutting at the edge of a known piece", family: "walk" },
   fuse: { label: "Joining neighbouring pieces into one", family: "walk" },
   recompose: {
     label: "Rebuilding the pieces into a whole it knows",
@@ -456,8 +455,6 @@ const DID: Record<
     "There was no connection to follow from here, so it crossed to a note that means the same thing and followed that one instead.",
   "splice-connector": () =>
     "It had two halves of an answer and wording it had been taught joins them, so it put them together with it.",
-  split: () =>
-    "It cut what it had at the edge of a smaller piece it knows, so that piece could be reached on its own.",
   fuse: () =>
     "It joined two neighbouring pieces into one, because what it holds is filed under the pair and not under either half.",
   recompose: () =>
@@ -485,8 +482,16 @@ const DID: Record<
     "It checked that the agreeing notes really do agree before letting them answer.",
   enumerationExhausted: () =>
     "It looked for one more step from where it had got to, and there was none left.",
+  // A step is taken by every part of the answer it is asked of, so it may start
+  // from several notes at once; its inputs are the answer, then each of them.
+  pivotStep: (_n, _did, s) =>
+    s.inputs.length > 2
+      ? `What it had named ${
+        s.inputs.length - 1
+      } things side by side, so it took the same step from each of them and joined what they led to.`
+      : "What it had named something it holds a note about, so it went on from there.",
   pivotCandidateRefused: () =>
-    "It found something it could follow next and turned it down: it would have repeated what it had, or handed the question back.",
+    "It found something it could follow next and turned it down: it would have repeated what it had or what another part of the answer had just led to, or handed the question back.",
   absorbCandidateRefused: () =>
     "The next step led nowhere new, so it looked for another way forward.",
   walkClosed: () =>
@@ -538,7 +543,6 @@ const DID: Record<
   },
   validateAnalogy: () =>
     "Your question names one thing, not two, so there was nothing to compare it with.",
-  bindReferenceMiss: () => "It needed two notes that agree and found fewer.",
   regime: (n) =>
     n.startsWith("retrieval")
       ? "This turned out to be a look-up rather than a construction: the routes that build an answer out of several notes were not needed."
@@ -814,9 +818,7 @@ function abstained(
   if (!produced && ROUTE_OF[mechanism]) return true;
   const n = note.toLowerCase();
   return /^(no |none |nothing|skipped|below |0 |refused)/.test(n) ||
-    n.includes("none passed") ||
     n.includes("no analog") ||
-    n.includes("no candidate passed") ||
     n.includes("agreement needs") ||
     n.includes("bind(s) a part of its own") ||
     n.includes("nothing to intersect") ||
