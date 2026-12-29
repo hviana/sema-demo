@@ -45,7 +45,7 @@ at all: the banner is invisible there, so without this the app looks like it did
 nothing. Windows allocates a console for the compiled `.exe` and macOS opens the
 binary in Terminal, so on those two the banner is visible either way.
 
-The dependency is **pinned** (`npm:@hviana/sema@2.0.8`) and the lockfile is
+The dependency is **pinned** (`npm:@hviana/sema@2.0.9`) and the lockfile is
 disabled: which engine this app runs is written down where it can be read. Every
 `compile:*` task re-resolves it too, so a binary you ship is never built against
 a stale cached copy.
@@ -65,7 +65,7 @@ decides, and with it what the rationale says:
 | One route can put forward several candidates, and a candidate can be a **premise** — where the question starts from, not an answer (`decideGrounding`'s data) | A route's row speaks for the best of its candidates, and a premise is never described as an answer                                                 |
 | Every candidate is judged before it is weighed                                                                                                                | `anchorNotAsked`, `notNamed`, `unexplained` and `unaskedAnswer` have a label and their reason in words, and the names they replaced were taken out |
 
-### What moved since, up to 2.0.8
+### What moved since, up to 2.0.9
 
 Again no step changed shape. The engine no longer concludes anything from where
 its content cut fell, so what only told of the cut is no longer said: the
@@ -73,7 +73,7 @@ its content cut fell, so what only told of the cut is no longer said: the
 data of `climbConsensus`. A `pivotStep` may now start from several notes, one
 for each thing the answer names side by side, and its sentence says so.
 
-A trained memory made before 2.0.8 opens and answers, but what it holds of the
+A trained memory made before 2.0.9 opens and answers, but what it holds of the
 company things keep was signed another way: train it again, and never go on
 training it with this version.
 
